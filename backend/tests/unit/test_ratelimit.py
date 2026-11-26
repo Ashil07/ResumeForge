@@ -24,15 +24,15 @@ def test_sliding_window_blocks_then_recovers():
         lim.hit("k", rule)
     with pytest.raises(RateLimited) as exc:
         lim.hit("k", rule)
-    assert exc.value.headers == {"Retry-After": "61"}
-    assert exc.value.details["retry_after"] == 61
+    assert exc.value.headers == {"Retry-After": "60"}
+    assert exc.value.details["retry_after"] == 60
 
     clock.t += 30  # still inside the window
     with pytest.raises(RateLimited) as exc:
         lim.hit("k", rule)
-    assert exc.value.details["retry_after"] == 31
+    assert exc.value.details["retry_after"] == 30
 
-    clock.t += 31  # the first hits have expired
+    clock.t += 30  # the first hits have expired
     lim.hit("k", rule)
 
 
@@ -77,7 +77,7 @@ async def test_429_response_has_envelope_and_retry_after(enabled, monkeypatch):
         assert (await c.post("/login")).status_code == 200
         res = await c.post("/login")
     assert res.status_code == 429
-    assert res.headers["retry-after"] == "61"
+    assert res.headers["retry-after"] in ("59", "60")  # real clock
     assert res.json()["error"]["code"] == "RATE_LIMITED"
 
 

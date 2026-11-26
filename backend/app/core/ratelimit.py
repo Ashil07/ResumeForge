@@ -11,6 +11,7 @@ behind a load balancer, move the store to Redis (same interface). That's
 noted in docs/02-architecture.md.
 """
 
+import math
 import time
 from collections import deque
 from collections.abc import Callable
@@ -71,7 +72,7 @@ class SlidingWindowLimiter:
         while q and q[0] <= now - limit.window_s:
             q.popleft()
         if len(q) >= limit.max_hits:
-            retry = max(1, int(q[0] + limit.window_s - now) + 1)
+            retry = max(1, math.ceil(q[0] + limit.window_s - now))
             raise RateLimited(retry)
         q.append(now)
         self._calls += 1
