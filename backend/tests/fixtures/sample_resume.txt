@@ -1,0 +1,35 @@
+PRIYA SHARMA
+priya.sharma@example.com | +91 98765 43210 | github.com/priyasharma | linkedin.com/in/priyasharma
+
+Summary
+Final-year CS student building retrieval-augmented AI applications.
+
+EDUCATION
+B.Tech in Computer Science, NMAM Institute of Technology
+Aug 2022 – May 2026
+• CGPA: 8.7/10
+
+Technical Skills
+Languages: Python, JavaScript, SQL
+Frameworks: FastAPI, React, LangChain
+Tools: Docker, Git, ChromaDB
+
+Experience
+AI Intern — Acme Analytics
+Jun 2025 – Aug 2025
+• Built a RAG chatbot over 200+ internal PDFs using LangChain and ChromaDB, cutting
+answer lookup time by 60%
+• Wrote FastAPI endpoints serving 1,000 requests/day
+
+Projects
+Study Buddy | Python, FastAPI
+2024 – Present
+• Built a question-answering assistant over course notes with ChromaDB
+• Deployed on Render for 150 students
+
+Certifications
+• AWS Certified Cloud Practitioner, 2024
+• DeepLearning.AI: LangChain for LLM Application Development
+
+Achievements
+• Winner, Smart India Hackathon 2024
