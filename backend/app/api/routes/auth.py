@@ -1,7 +1,14 @@
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, Response, status
 
+from app.agents.cleanup import delete_threads, run_ids
 from app.api.deps import CurrentUser, SessionDep
-from app.models.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
+from app.models.auth import (
+    DeleteAccountRequest,
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+    UserOut,
+)
 from app.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -21,3 +28,15 @@ async def login(body: LoginRequest, session: SessionDep):
 @router.get("/me", response_model=UserOut)
 async def me(user: CurrentUser):
     return user
+
+
+@router.post("/me/delete", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_me(
+    body: DeleteAccountRequest, request: Request, user: CurrentUser, session: SessionDep
+):
+    """Permanently delete the account and all its data (requires the password),
+    including LangGraph checkpoints, which hold profile snapshots."""
+    ids = await run_ids(session, user.id)
+    await AuthService(session).delete_account(user, body.password)
+    await delete_threads(request.app.state.graph, ids)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -312,3 +312,17 @@ def test_route_after_scoring():
         route_after_scoring(_route_state(writer_method="extractive", validation=unsupported))
         == "human_review"
     )
+
+
+async def test_delete_threads_removes_checkpoints():
+    import uuid
+
+    from app.agents.cleanup import delete_threads
+
+    graph = _graph()
+    tid = uuid.uuid4()
+    cfg = {"configurable": {"thread_id": str(tid)}}
+    await graph.ainvoke(initial_state("u", "a", JD, None, []), cfg)
+    assert (await graph.aget_state(cfg)).values
+    await delete_threads(graph, [tid])
+    assert not (await graph.aget_state(cfg)).values

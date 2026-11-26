@@ -47,3 +47,7 @@ class UserOut(BaseModel):
     id: uuid.UUID
     email: str
     created_at: datetime
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str

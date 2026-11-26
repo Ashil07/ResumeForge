@@ -25,6 +25,7 @@ from app.db.tables import ApplicationRow, GenerationRunRow
 from app.models.profile import BULLET_PARENT, ProfileItemCreate
 from app.models.runs import GapAnswer, GenerateRequest, ResumeRequest, RunSummary, RunView
 from app.services.profile import ProfileService
+from app.services.versions import VersionService
 
 log = logging.getLogger(__name__)
 
@@ -187,6 +188,11 @@ class RunService:
             assert run is not None
             run.status = forced_status or _status(snapshot)
             run.ats_total = (snapshot.values.get("ats") or {}).get("total")
+            if run.status == "approved":
+                # Approval saves the resume as a new version of this application.
+                await VersionService(s).create_from_run(
+                    run.user_id, run.application_id, run.id, snapshot.values
+                )
             await s.commit()
             await s.refresh(run)
         return self._view(run, snapshot)

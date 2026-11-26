@@ -108,3 +108,75 @@ async def test_runs_are_private(client, auth_headers):
     assert (await client.get(f"{API}/runs/{run_id}", headers=other)).status_code == 404
     res = await client.post(f"{API}/applications/{app_id}/generate", json={}, headers=other)
     assert res.status_code == 404
+
+
+async def test_approved_run_becomes_version_edit_export_download(client, auth_headers):
+    await _seed_profile(client, auth_headers)
+    app_id = (
+        await client.post(f"{API}/applications", json={"jd_text": JD}, headers=auth_headers)
+    ).json()["id"]
+    run = (await _post_sse(client, f"{API}/applications/{app_id}/generate", auth_headers, {}))[-1][
+        1
+    ]
+    answers = [
+        {"requirement_id": q["requirement_id"], "name": q["name"], "has_experience": False}
+        for q in run["pending"]["questions"]
+    ]
+    await _post_sse(
+        client, f"{API}/runs/{run['id']}/resume", auth_headers, {"gap_answers": answers}
+    )
+    await _post_sse(
+        client, f"{API}/runs/{run['id']}/resume", auth_headers, {"review": {"action": "approve"}}
+    )
+
+    (v1,) = (await client.get(f"{API}/applications/{app_id}/versions", headers=auth_headers)).json()
+    assert v1["revision"] == 1 and v1["origin"] == "approved_run"
+
+    # Edit -> revision 2; v1 untouched.
+    full = (await client.get(f"{API}/versions/{v1['id']}", headers=auth_headers)).json()
+    bullet = next(b for s in full["draft"]["sections"] for e in s["entries"] for b in e["bullets"])
+    res = await client.post(
+        f"{API}/versions/{v1['id']}/edit",
+        headers=auth_headers,
+        json={"edits": [{"bullet_id": bullet["id"], "text": "Reworded"}]},
+    )
+    assert res.status_code == 201, res.text
+    v2 = res.json()
+    assert v2["revision"] == 2 and v2["parent_version_id"] == v1["id"]
+    diff = (
+        await client.get(f"{API}/versions/{v2['id']}/diff?against={v1['id']}", headers=auth_headers)
+    ).json()
+    assert diff["bullets"] == [
+        {
+            "bullet_id": bullet["id"],
+            "change": "changed",
+            "before": bullet["text"],
+            "after": "Reworded",
+        }
+    ]
+
+    # Export -> parseability measured, files downloadable.
+    assert (
+        await client.get(f"{API}/versions/{v2['id']}/files/pdf", headers=auth_headers)
+    ).status_code == 404
+    exported = (await client.post(f"{API}/versions/{v2['id']}/export", headers=auth_headers)).json()
+    parse = next(c for c in exported["ats"]["checks"] if c["name"] == "parseability")
+    assert parse["score"] == 1.0 and exported["exported_at"]
+    pdf = await client.get(f"{API}/versions/{v2['id']}/files/pdf", headers=auth_headers)
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF")
+    assert "attachment" in pdf.headers["content-disposition"]
+    docx = await client.get(f"{API}/versions/{v2['id']}/files/docx", headers=auth_headers)
+    assert docx.content[:2] == b"PK"
+
+
+async def test_delete_account_removes_everything(client, auth_headers):
+    await _seed_profile(client, auth_headers)
+    res = await client.post(
+        f"{API}/auth/me/delete", json={"password": "wrong"}, headers=auth_headers
+    )
+    assert res.status_code == 401
+    res = await client.post(
+        f"{API}/auth/me/delete", json={"password": "s3cure-passw0rd"}, headers=auth_headers
+    )
+    assert res.status_code == 204
+    assert (await client.get(f"{API}/auth/me", headers=auth_headers)).status_code == 401

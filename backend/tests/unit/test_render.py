@@ -29,8 +29,11 @@ DRAFT = ResumeDraft.model_validate(
                             {
                                 "id": "b1",
                                 "evidence_ids": ["proj_sb.b1"],
-                                "text": "Built a retrieval-augmented generation pipeline over 200+ PDFs with "
-                                "LangChain, cutting answer lookup time by 60% for 150 students",
+                                "text": (
+                                    "Built a retrieval-augmented generation pipeline over "
+                                    "200+ PDFs with LangChain, cutting answer lookup time "
+                                    "by 60% for 150 students"
+                                ),
                             },
                             {
                                 "id": "b2",

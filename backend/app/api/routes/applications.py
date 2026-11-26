@@ -1,7 +1,8 @@
 import uuid
 
-from fastapi import APIRouter, Form, Response, UploadFile, status
+from fastapi import APIRouter, Form, Request, Response, UploadFile, status
 
+from app.agents.cleanup import delete_threads, run_ids
 from app.api.deps import CurrentUser, SessionDep
 from app.core.config import get_settings
 from app.core.errors import ValidationFailed
@@ -58,8 +59,10 @@ async def update(
 
 
 @router.delete("/{app_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete(app_id: uuid.UUID, user: CurrentUser, session: SessionDep):
+async def delete(app_id: uuid.UUID, request: Request, user: CurrentUser, session: SessionDep):
+    ids = await run_ids(session, user.id, app_id)
     await ApplicationService(session).delete(user.id, app_id)
+    await delete_threads(request.app.state.graph, ids)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

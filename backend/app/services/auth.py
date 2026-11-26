@@ -34,3 +34,11 @@ class AuthService:
 
     async def get_user(self, user_id: uuid.UUID) -> UserRow | None:
         return await self.users.get(user_id)
+
+    async def delete_account(self, user: UserRow, password: str) -> None:
+        """Deletes the user and, by ON DELETE CASCADE, their profile, embeddings,
+        applications, runs, versions and exported files."""
+        if not verify_password(password, user.password_hash):
+            raise AuthError("Password is incorrect")
+        await self.session.delete(user)
+        await self.session.commit()

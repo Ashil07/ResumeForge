@@ -166,3 +166,14 @@ async def ats_scorer(state: TailoringState) -> TailoringState:
         ResumePlan.model_validate(state["plan"]).target_words,
     )
     return {"ats": report.model_dump(mode="json")}
+
+
+def with_check(report: ATSReport, new: ATSCheck) -> ATSReport:
+    """Replace one check (e.g. parseability after export) and recompute the total."""
+    checks = [new if c.name == new.name else c for c in report.checks]
+    measured = [c for c in checks if c.score is not None]
+    total = round(100 * sum(c.weight * c.score for c in measured) / sum(c.weight for c in measured))
+    fixes = [f for f in report.fixes if not f.startswith("Parseability")]
+    if new.name == "parseability" and new.score is not None and new.score < 1:
+        fixes.append(f"Parseability: some content didn't survive PDF extraction ({new.details}).")
+    return report.model_copy(update={"checks": checks, "total": total, "fixes": fixes})

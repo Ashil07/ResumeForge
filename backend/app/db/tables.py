@@ -9,7 +9,17 @@ from datetime import datetime
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import ARRAY, DateTime, ForeignKey, Integer, String, Text, Uuid, func
+from sqlalchemy import (
+    ARRAY,
+    DateTime,
+    ForeignKey,
+    Integer,
+    LargeBinary,
+    String,
+    Text,
+    Uuid,
+    func,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
@@ -121,3 +131,33 @@ class GenerationRunRow(TimestampMixin, Base):
     # running | needs_gap_answers | in_review | approved | failed
     status: Mapped[str] = mapped_column(String(24), default="running")
     ats_total: Mapped[int | None] = mapped_column(Integer)
+
+
+class ResumeVersionRow(Base):
+    """One revision of a tailored resume (Feature G). Never edited after export:
+    changes create a new revision. The master profile is never modified."""
+
+    __tablename__ = "resume_versions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    run_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("generation_runs.id", ondelete="SET NULL")
+    )
+    parent_version_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    revision: Mapped[int] = mapped_column(Integer)
+    origin: Mapped[str] = mapped_column(String(20))  # approved_run | user_edit
+    schema_version: Mapped[int] = mapped_column(Integer, default=1)
+    draft: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    validation: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    ats: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    profile_hash: Mapped[str] = mapped_column(String(64))
+    pdf: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    docx: Mapped[bytes | None] = mapped_column(LargeBinary, deferred=True)
+    exported_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
