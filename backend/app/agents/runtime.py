@@ -14,6 +14,13 @@ from app.agents.graph import build_graph
 from app.core.config import get_settings
 
 
+def psycopg_url(database_url: str) -> str:
+    """The app uses asyncpg (`postgresql+asyncpg://...?ssl=require`); the LangGraph
+    checkpointer uses psycopg, which wants `postgresql://...?sslmode=require`."""
+    url = database_url.replace("postgresql+asyncpg://", "postgresql://", 1)
+    return url.replace("?ssl=", "?sslmode=").replace("&ssl=", "&sslmode=")
+
+
 @asynccontextmanager
 async def compiled_graph() -> AsyncIterator[CompiledStateGraph]:
     s = get_settings()
@@ -22,7 +29,7 @@ async def compiled_graph() -> AsyncIterator[CompiledStateGraph]:
         return
     from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
-    conn = s.database_url.replace("postgresql+asyncpg://", "postgresql://")
+    conn = psycopg_url(s.database_url)
     async with AsyncPostgresSaver.from_conn_string(conn) as saver:
         await saver.setup()  # idempotent: creates checkpoint tables on first run
         yield build_graph().compile(checkpointer=saver)

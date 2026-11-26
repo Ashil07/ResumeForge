@@ -326,3 +326,15 @@ async def test_delete_threads_removes_checkpoints():
     assert (await graph.aget_state(cfg)).values
     await delete_threads(graph, [tid])
     assert not (await graph.aget_state(cfg)).values
+
+
+def test_psycopg_url_translates_driver_and_ssl():
+    from app.agents.runtime import psycopg_url
+
+    url = "postgresql+asyncpg://u:p@aws-0-ap-south-1.pooler.supabase.com:5432/postgres?ssl=require"
+    assert psycopg_url(url) == (
+        "postgresql://u:p@aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require"
+    )
+    assert psycopg_url("postgresql+asyncpg://u:p@localhost:5433/db") == (
+        "postgresql://u:p@localhost:5433/db"
+    )
