@@ -32,7 +32,7 @@ demo.
 - [x] `gap_analyzer` and gap questions, plus a weighted fit score
 - [x] Applications API (create from text or file, analyse, CRUD) and the LLM analysis cache
 - [x] *Job Analysis* pages (list, new JD, requirement checklist with evidence)
-- [ ] Answering gap questions in the UI (becomes the `ask_user_gaps` interrupt in Phase 3)
+- [x] Answering gap questions in the UI (done in Phase 3 as the `ask_user_gaps` interrupt in Resume Studio)
 - [ ] Retrieval eval: precision@k / recall@k on labelled pairs (needs the fixtures from Phase 0)
 
 ## Phase 3 — Agentic workflow  [v1 phase 3–4]
