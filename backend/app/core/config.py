@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     embedding_backend: str = "fastembed"
     embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"  # 384-dim
 
+    # --- LangGraph checkpoints: "postgres" (durable, default) or "memory" (tests/dev) ---
+    checkpointer: str = "postgres"
+
     # --- LLMs (optional). With no key, JD analysis uses the rule-based extractor. ---
     llm_provider: str = "auto"  # auto | gemini | mistral | openrouter | none
     gemini_api_key: str | None = None

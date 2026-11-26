@@ -12,3 +12,8 @@ async def get_session() -> AsyncIterator[AsyncSession]:
     """FastAPI dependency: one session per request, committed by the service."""
     async with SessionLocal() as session:
         yield session
+
+
+def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
+    """For work that outlives the request (streamed graph runs open their own sessions)."""
+    return SessionLocal

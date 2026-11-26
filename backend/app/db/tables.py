@@ -103,3 +103,21 @@ class JDAnalysisCacheRow(Base):
     jd_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
     result: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class GenerationRunRow(TimestampMixin, Base):
+    """One LangGraph tailoring run. Its full state lives in the LangGraph checkpointer under
+    thread_id = str(id); this row is the index (owner, application, status)."""
+
+    __tablename__ = "generation_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    # running | needs_gap_answers | in_review | approved | failed
+    status: Mapped[str] = mapped_column(String(24), default="running")
+    ats_total: Mapped[int | None] = mapped_column(Integer)

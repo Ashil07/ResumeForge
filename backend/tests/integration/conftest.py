@@ -9,11 +9,13 @@ from collections.abc import AsyncIterator
 
 import pytest
 from httpx import ASGITransport, AsyncClient
+from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
-from app.db.session import get_session
+from app.agents.graph import build_graph
+from app.db.session import get_session, get_sessionmaker
 from app.db.tables import Base
 from app.main import app
 
@@ -48,6 +50,9 @@ async def client(sessionmaker) -> AsyncIterator[AsyncClient]:
             yield s
 
     app.dependency_overrides[get_session] = _session
+    app.dependency_overrides[get_sessionmaker] = lambda: sessionmaker
+    # httpx's ASGITransport doesn't run the lifespan, so attach a graph directly.
+    app.state.graph = build_graph().compile(checkpointer=InMemorySaver())
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
         yield c
     app.dependency_overrides.clear()
