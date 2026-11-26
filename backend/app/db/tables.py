@@ -72,3 +72,34 @@ class ProfileItemRow(TimestampMixin, Base):
     position: Mapped[int] = mapped_column(Integer, default=0)
     # Filled in Phase 2 by the embedding service; NULL means "not embedded yet".
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), nullable=True)
+
+
+class ApplicationRow(TimestampMixin, Base):
+    """One job the user is applying to (Feature G). Holds the JD and its latest analysis."""
+
+    __tablename__ = "applications"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    company: Mapped[str | None] = mapped_column(String(200))
+    role: Mapped[str | None] = mapped_column(String(200))
+    jd_text: Mapped[str] = mapped_column(Text)
+    jd_hash: Mapped[str] = mapped_column(String(64), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="draft")
+    notes: Mapped[str | None] = mapped_column(Text)
+    # Latest AnalysisReport (JD analysis + gap report) as JSON; NULL until analysed.
+    analysis: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class JDAnalysisCacheRow(Base):
+    """LLM JD analyses keyed by sha256(jd_text). JD text isn't personal, so the cache is
+    shared; rule-based results are not cached (they're instant)."""
+
+    __tablename__ = "jd_analysis_cache"
+
+    jd_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    result: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
