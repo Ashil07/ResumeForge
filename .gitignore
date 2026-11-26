@@ -1,0 +1,39 @@
+# --- Python (backend) ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Node / Next.js (frontend) ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+
+# --- Secrets & local config ---
+.env
+.env.*
+!.env.example
+
+# --- Local data (vector stores, uploads, generated resumes) ---
+data/
+chroma_db/
+*.faiss
+uploads/
+exports/
+
+# --- graphify (keep the report + graph, drop the cache) ---
+graphify-out/cache/
+
+# --- OS / editors ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
