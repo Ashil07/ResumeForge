@@ -39,10 +39,32 @@ LangGraph and RAG. Familiarity with Docker is a plus. Pursuing B.Tech in CS."*
 ]
 ```
 
+## As implemented (`backend/app/jd/`)
+
+| Piece | File |
+|---|---|
+| Skill taxonomy (canonical names, categories, aliases) | `skills.json`, `taxonomy.py` |
+| LLM analyzer (structured output → `JDAnalysis`) | `analyzer.py` + `app/agents/prompts/jd_analyzer.v1.md` |
+| Rule-based analyzer (no key needed) | `rules.py` |
+| Requirement extractor | `requirements.py` |
+
+**LLM or rules?** `get_llm("extract")` (`app/llm/factory.py`) returns a Gemini,
+Mistral or OpenRouter model when a key is set, and `None` otherwise. With no
+LLM, or if the call fails, the rule-based analyzer runs instead:
+- it reads section headings ("Requirements", "Nice to have", "Responsibilities")
+  and line cues ("is a plus", "preferred");
+- it skips boilerplate ("About us", "Benefits");
+- it finds skills with the taxonomy.
+
+It only knows the skills listed in `skills.json`, while the LLM can find
+anything. Either way, the checklist is built by the same deterministic
+extractor. Successful LLM analyses are cached in `jd_analysis_cache` by the
+JD's hash.
+
 ## Key decisions
 - Two nodes, not one: the checklist must be deterministic and testable even if
   the analysis prompt changes.
-- Synonym map is a versioned data file (`skills_synonyms.yaml`), not prompt text.
+- The synonym map is a versioned data file (`app/jd/skills.json`), not prompt text. Ambiguous aliases are on a stop-list for text matching.
 - Cache by `sha256(jd_text)` — re-analysing the same JD wastes tokens.
 
 ## Edge cases

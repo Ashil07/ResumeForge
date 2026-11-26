@@ -25,12 +25,15 @@ demo.
 
 ## Phase 2 — Intelligence  [v1 phase 2–3]
 **Demo:** paste a JD and see a requirement checklist with Matched / Partial / Missing and the evidence for each.
-- [ ] Embedding service filling `profile_items.embedding` (pgvector): embed on save, re-embed on edit
-- [ ] `jd_analyzer` and `requirement_extractor`, plus the synonym map
-- [ ] `evidence_retriever` (vector search, keyword boost, optional re-rank)
-- [ ] `gap_analyzer` and gap questions
-- [ ] *Job Analysis* page
-- [ ] Retrieval eval: precision@k / recall@k on labelled pairs
+- [x] Embedding service (fastembed, [ADR 0006](decisions/0006-fastembed-embeddings.md)) filling `profile_items.embedding`: embed on save, re-embed on edit, backfill command
+- [x] `jd_analyzer` (LLM with structured output, plus a rule-based fallback) and `requirement_extractor`, with the skill taxonomy (`app/jd/skills.json`)
+- [x] `evidence_retriever` (pgvector search, explicit-mention boost, recency boost)
+- [ ] Optional cross-encoder re-rank
+- [x] `gap_analyzer` and gap questions, plus a weighted fit score
+- [x] Applications API (create from text or file, analyse, CRUD) and the LLM analysis cache
+- [x] *Job Analysis* pages (list, new JD, requirement checklist with evidence)
+- [ ] Answering gap questions in the UI (becomes the `ask_user_gaps` interrupt in Phase 3)
+- [ ] Retrieval eval: precision@k / recall@k on labelled pairs (needs the fixtures from Phase 0)
 
 ## Phase 3 — Agentic workflow  [v1 phase 3–4]
 **Demo:** click Generate, watch the agents run live, answer a gap question, and get a validated draft.

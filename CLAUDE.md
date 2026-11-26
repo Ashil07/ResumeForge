@@ -10,10 +10,14 @@ pipeline that analyses the JD, retrieves matching evidence from the profile
 (RAG), plans, writes, critiques and **fact-validates** a tailored resume, scores
 its ATS compatibility, and hands it to the user for review and PDF/DOCX export.
 
-**Current status: Phase 1 (Foundation) in progress.** The backend exists:
-auth, the career profile API and the rule-based resume import. The frontend is
-being scaffolded. `docs/08-roadmap.md` tracks what's done. The code follows the
-layout in `docs/02-architecture.md`.
+**Current status: Phases 1 and 2 are implemented; Phase 3 (the LangGraph
+generation workflow) is next.** Working today:
+- auth and the career profile, with resume import;
+- embeddings in pgvector;
+- JD analysis (LLM, or keyword rules when no key is set);
+- evidence retrieval and the gap report on the Job Analysis page.
+
+`docs/08-roadmap.md` tracks what's done; the code follows `docs/02-architecture.md`.
 
 ## The non-negotiable rule
 
@@ -78,6 +82,7 @@ docker compose up -d db
 uv sync
 cp .env.example .env                     # then set JWT_SECRET
 uv run alembic upgrade head              # create/upgrade the schema
+uv run python -m app.rag.backfill        # embed any items saved while embeddings were down
 uv run uvicorn app.main:app --reload     # API on :8000, docs at /docs
 uv run pytest tests/unit                 # fast, no database needed
 uv run pytest                            # + integration tests (need the db; else skipped)
@@ -90,9 +95,22 @@ npm run lint
 ```
 
 Backend code map: `app/api/routes` (HTTP) → `app/services` (use cases) →
-`app/repositories` (SQL). Plus `app/models` (Pydantic contracts),
-`app/db/tables.py` (ORM), `app/parsing` (resume import: extract → clean →
-sections → dates/structure) and `migrations/` (Alembic).
+`app/repositories` (SQL). The other packages:
+
+| Package | Contents |
+|---|---|
+| `app/models` | Pydantic contracts |
+| `app/db/tables.py` | ORM |
+| `migrations/` | Alembic |
+| `app/parsing` | Resume import: extract → clean → sections → dates/structure |
+| `app/rag` | Embeddings, chunking, indexer, retriever, gaps |
+| `app/jd` | Taxonomy `skills.json`, rule and LLM analyzers, requirement extractor |
+| `app/llm/factory.py` | `get_llm(task)` |
+| `app/agents/prompts` | Versioned prompts |
+
+LLM keys are optional (`backend/.env`: `GEMINI_API_KEY`, `MISTRAL_API_KEY` or
+`OPENROUTER_API_KEY`). Tests force `EMBEDDING_BACKEND=hash` and
+`LLM_PROVIDER=none`, so they never download models or call APIs.
 
 ## Coding conventions
 

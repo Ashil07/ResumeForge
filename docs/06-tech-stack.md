@@ -9,9 +9,9 @@
 | Agent orchestration | **LangGraph** | Stateful graphs with loops, conditional edges, checkpoints and `interrupt()` for human-in-the-loop | CrewAI, plain Python |
 | LLM building blocks | **LangChain** | Model wrappers, prompt templates, `with_structured_output`, retrievers | LlamaIndex |
 | LLM providers | **Gemini, Mistral, OpenRouter** (v1 also mentioned Groq) | Generous free tiers / low cost; OpenRouter exposes many models behind one key; swappable through config | Groq, OpenAI, Anthropic |
-| Embeddings | **Sentence-Transformers** (`all-MiniLM-L6-v2`, later `bge-small`) | Free, local, fast on CPU, good quality for short texts | Gemini / OpenAI embedding APIs |
-| Vector DB | **ChromaDB** (FAISS / pgvector as alternatives) | Zero-ops, persistent, metadata filtering by `user_id` | FAISS (in-memory, no metadata), pgvector (one DB for everything) |
-| Primary DB | **MongoDB** or **PostgreSQL / Supabase** | See [ADR 0003](decisions/0003-database.md) | — |
+| Embeddings | **`all-MiniLM-L6-v2` via fastembed (ONNX)** ([ADR 0006](decisions/0006-fastembed-embeddings.md)) | Free, local, CPU-fast, no PyTorch | sentence-transformers, Gemini / OpenAI embedding APIs |
+| Vector DB | **pgvector** in the main Postgres ([ADR 0003](decisions/0003-database.md)) | One store, one transaction for an item and its vector | ChromaDB, FAISS |
+| Primary DB | **PostgreSQL** (Supabase for hosting) | See [ADR 0003](decisions/0003-database.md) | MongoDB |
 | PDF / DOCX parsing | **PyMuPDF**, **python-docx** | Fast and accurate; PyMuPDF gives block coordinates for column detection | pdfplumber, unstructured |
 | Resume output | **python-docx** (DOCX), **ReportLab** (PDF) | Pure Python, full control over an ATS-safe layout | Typst / LaTeX (v1 idea), WeasyPrint |
 | Streaming | Server-Sent Events | One-way progress updates, simpler than WebSockets | WebSockets |
