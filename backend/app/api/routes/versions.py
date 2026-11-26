@@ -3,7 +3,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Response
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
 from app.models.versions import EditRequest, Version, VersionDiff, VersionSummary
 from app.services.versions import VersionService
 
@@ -40,7 +40,9 @@ async def diff_versions(
     return await VersionService(session).diff(user.id, version_id, against)
 
 
-@router.post("/versions/{version_id}/export", response_model=Version)
+@router.post(
+    "/versions/{version_id}/export", response_model=Version, dependencies=[rate_limited("export")]
+)
 async def export_version(version_id: uuid.UUID, user: CurrentUser, session: SessionDep):
     """Render PDF + DOCX and run the parseability check. Exported versions are immutable."""
     return await VersionService(session).export(user.id, version_id)

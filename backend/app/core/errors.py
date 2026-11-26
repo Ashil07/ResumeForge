@@ -15,6 +15,8 @@ class AppError(Exception):
     status_code = 400
     code = "BAD_REQUEST"
 
+    headers: dict[str, str] | None = None
+
     def __init__(self, message: str, details: dict[str, Any] | None = None):
         super().__init__(message)
         self.message = message
@@ -56,4 +58,5 @@ async def app_error_handler(_: Request, exc: Exception) -> JSONResponse:
     return JSONResponse(
         status_code=exc.status_code,
         content={"error": {"code": exc.code, "message": exc.message, "details": exc.details}},
+        headers=exc.headers,
     )

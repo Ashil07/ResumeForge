@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
     max_upload_mb: int = 5
 
+    # --- Rate limiting (app/core/ratelimit.py) ---
+    rate_limit_enabled: bool = True
+    # Only behind a proxy you control: read the client IP from X-Forwarded-For.
+    trust_proxy_headers: bool = False
+
     # --- RAG (ADR 0006) ---
     # "fastembed" (real model, ONNX) or "hash" (tests/offline; no semantics).
     embedding_backend: str = "fastembed"

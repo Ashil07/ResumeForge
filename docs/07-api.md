@@ -68,4 +68,4 @@ bullets block export (409). Your own edits are flagged, not blocked.
 
 ## Errors
 Standard shape: `{"error": {"code": "GAP_INPUT_REQUIRED", "message": "...", "details": {}}}`.
-Use 422 for validation, 409 for "run is waiting for input", 429 for LLM rate limits surfaced to the client.
+Use 422 for validation, 409 for conflicts (e.g. exporting unsupported AI bullets), and **429 `RATE_LIMITED`** with a `Retry-After` header when a limit is hit (see the rate-limiting section in `02-architecture.md`).

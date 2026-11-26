@@ -7,3 +7,4 @@ os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("EMBEDDING_BACKEND", "hash")
 os.environ.setdefault("LLM_PROVIDER", "none")
 os.environ.setdefault("CHECKPOINTER", "memory")
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")  # ratelimit tests enable it explicitly

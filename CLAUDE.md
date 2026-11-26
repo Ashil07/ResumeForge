@@ -11,7 +11,7 @@ pipeline that analyses the JD, retrieves matching evidence from the profile
 its ATS compatibility, and hands it to the user for review and PDF/DOCX export.
 
 **Current status: Phases 1–4 are implemented (the MVP is complete). What's left:
-AI bullet-improve/regenerate, weight tuning, rate limiting, and deployment.**
+AI bullet-improve/regenerate, weight tuning, PII-safe logging, and deployment.**
 Working today:
 - auth and the career profile, with resume import;
 - embeddings in pgvector;
@@ -119,7 +119,7 @@ Backend code map: `app/api/routes` (HTTP) → `app/services` (use cases) →
 
 LLM keys are optional (`backend/.env`: `GEMINI_API_KEY`, `MISTRAL_API_KEY` or
 `OPENROUTER_API_KEY`). Tests force `EMBEDDING_BACKEND=hash` and
-`LLM_PROVIDER=none` and `CHECKPOINTER=memory`, so they never download models or call APIs.
+`LLM_PROVIDER=none`, `CHECKPOINTER=memory` and `RATE_LIMIT_ENABLED=false`, so they never download models or call APIs.
 Graph changes must keep `tests/unit/test_agent_graph.py` green: it is the end-to-end truthfulness test.
 
 ## Coding conventions
@@ -143,6 +143,11 @@ Graph changes must keep `tests/unit/test_agent_graph.py` green: it is the end-to
   one, update the doc in the same commit.
 - IDs are stable strings (`proj_sb.b1`), never list indices.
 - Scope every query by `user_id`.
+
+**Rate limits**
+- Any new endpoint that is expensive (LLM, embeddings, file parsing, rendering)
+  gets `dependencies=[rate_limited("<name>")]` with a `LIMITS` entry in
+  `app/core/ratelimit.py`. Auth endpoints call `ratelimit.check` directly.
 
 **Privacy**
 - Secrets come only from `.env` (commit `.env.example`, never `.env`).

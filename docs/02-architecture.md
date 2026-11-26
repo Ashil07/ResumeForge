@@ -176,5 +176,23 @@ their profile and all derived vectors.
 run (LangSmith or simple structured logs). This is how you'll tune prompts and
 cost.
 
+**Rate limiting.** `backend/app/core/ratelimit.py` is a sliding-window
+limiter. Over the limit, a request gets **429** with `Retry-After`.
+
+| Limit | Applies to | Key |
+|---|---|---|
+| 20 / min | login | IP |
+| 10 / 15 min | login | email |
+| 5 / hour | registration | IP |
+| 20 / hour | generation runs (start + resume) | user |
+| 30 / hour | JD analyses | user |
+| 30 / hour | resume or JD file parses | user |
+| 60 / hour | exports | user |
+
+The counters live in process memory. **With more than one API instance, move
+them to Redis** (same `hit(key, limit)` interface). `TRUST_PROXY_HEADERS=true`
+reads the client IP from `X-Forwarded-For`. Enable it only behind a proxy you
+control; otherwise anyone could spoof the header.
+
 **Cost & latency guards.** Max revision rounds (default 3), per-run token budget,
 caching of JD analysis and embeddings by content hash.

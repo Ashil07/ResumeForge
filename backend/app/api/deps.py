@@ -5,6 +5,7 @@ from fastapi import Depends
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core import ratelimit
 from app.core.errors import AuthError
 from app.core.security import decode_access_token
 from app.db.session import get_session
@@ -36,3 +37,12 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[UserRow, Depends(get_current_user)]
+
+
+def rate_limited(name: str):
+    """Route dependency: count one hit against LIMITS[name] for the current user."""
+
+    async def dependency(user: CurrentUser) -> None:
+        ratelimit.check(name, str(user.id))
+
+    return Depends(dependency)

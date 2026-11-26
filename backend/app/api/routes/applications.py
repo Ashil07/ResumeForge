@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, Form, Request, Response, UploadFile, status
 
 from app.agents.cleanup import delete_threads, run_ids
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
 from app.core.config import get_settings
 from app.core.errors import ValidationFailed
 from app.models.applications import (
@@ -23,7 +23,12 @@ async def create(body: ApplicationCreate, user: CurrentUser, session: SessionDep
     return await ApplicationService(session).create(user.id, body)
 
 
-@router.post("/from-file", response_model=Application, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/from-file",
+    response_model=Application,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[rate_limited("upload")],
+)
 async def create_from_file(
     file: UploadFile,
     user: CurrentUser,
@@ -66,7 +71,9 @@ async def delete(app_id: uuid.UUID, request: Request, user: CurrentUser, session
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/{app_id}/analyze", response_model=Application)
+@router.post(
+    "/{app_id}/analyze", response_model=Application, dependencies=[rate_limited("analyze")]
+)
 async def analyze(app_id: uuid.UUID, user: CurrentUser, session: SessionDep):
     """JD analysis -> evidence retrieval -> gap report (Job Analysis page)."""
     return await ApplicationService(session).analyze(user.id, app_id)

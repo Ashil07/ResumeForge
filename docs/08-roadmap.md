@@ -57,7 +57,8 @@ demo.
 - [x] Version management (auto-saved on approval, immutable after export, profile-change warning) and *Application History*
 - [x] Delete my account, including LangGraph checkpoints, which hold profile snapshots
 - [ ] Tune the score weights against human-rated pairs
-- [ ] Hardening: rate limits on login/generation, structured PII-safe logging
+- [x] Rate limiting: login (per IP and email), registration, runs, analyses, file parses, exports
+- [ ] Structured, PII-safe logging; Redis-backed limiter for multi-instance deploys
 - [ ] Deploy (e.g. frontend on Vercel; backend and DB on Render / Railway / Fly + Supabase)
 
 ## MVP cut

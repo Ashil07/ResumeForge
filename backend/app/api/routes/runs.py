@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
 from app.db.session import get_sessionmaker
 from app.models.runs import GenerateRequest, ResumeRequest, RunSummary, RunView
 from app.services.runs import RunService
@@ -24,6 +24,7 @@ def _service(request: Request, session: AsyncSession, sm: async_sessionmaker) ->
     "/applications/{app_id}/generate",
     response_class=StreamingResponse,
     responses={200: {"content": {"text/event-stream": {}}}},
+    dependencies=[rate_limited("generate")],
 )
 async def generate(
     app_id: uuid.UUID,
@@ -45,6 +46,7 @@ async def generate(
     "/runs/{run_id}/resume",
     response_class=StreamingResponse,
     responses={200: {"content": {"text/event-stream": {}}}},
+    dependencies=[rate_limited("generate")],
 )
 async def resume(
     run_id: uuid.UUID,

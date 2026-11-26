@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Response, UploadFile, status
 
-from app.api.deps import CurrentUser, SessionDep
+from app.api.deps import CurrentUser, SessionDep, rate_limited
 from app.core.config import get_settings
 from app.core.errors import ValidationFailed
 from app.models.profile import (
@@ -51,7 +51,7 @@ async def delete_item(item_id: str, user: CurrentUser, session: SessionDep):
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/import", response_model=ProfileDraft)
+@router.post("/import", response_model=ProfileDraft, dependencies=[rate_limited("upload")])
 async def import_resume(file: UploadFile, user: CurrentUser):
     """Parse an uploaded PDF/DOCX into a draft. Nothing is saved until /import/confirm."""
     limit = get_settings().max_upload_mb * 1024 * 1024
