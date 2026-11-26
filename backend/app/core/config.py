@@ -20,9 +20,19 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
     max_upload_mb: int = 5
 
-    # Dimension of the sentence-transformers model planned for Phase 2
-    # (all-MiniLM-L6-v2). The column exists now so Phase 2 needs no migration.
-    embedding_dim: int = 384
+    # --- RAG (ADR 0006) ---
+    # "fastembed" (real model, ONNX) or "hash" (tests/offline; no semantics).
+    embedding_backend: str = "fastembed"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"  # 384-dim
+
+    # --- LLMs (optional). With no key, JD analysis uses the rule-based extractor. ---
+    llm_provider: str = "auto"  # auto | gemini | mistral | openrouter | none
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-2.5-flash"
+    mistral_api_key: str | None = None
+    mistral_model: str = "mistral-small-latest"
+    openrouter_api_key: str | None = None
+    openrouter_model: str = "mistralai/mistral-small-3.2-24b-instruct"
 
     @property
     def is_production(self) -> bool:

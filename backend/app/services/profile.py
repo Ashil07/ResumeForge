@@ -21,6 +21,7 @@ from app.models.profile import (
     ProfileItemUpdate,
     Source,
 )
+from app.rag.indexer import embed_items
 from app.repositories.profile import ProfileRepository
 from app.services.evidence_ids import new_evidence_id
 
@@ -78,6 +79,7 @@ class ProfileService:
     ) -> ProfileItem:
         row = await self._build_row(user_id, body, source)
         row = await self.repo.add_item(row)
+        await embed_items(self.session, [row])
         await self.session.commit()
         return ProfileItem.model_validate(row)
 
@@ -93,8 +95,8 @@ class ProfileService:
             setattr(row, field, value)
         self._check_dates(row.start_date, row.end_date)
         row = await self.repo.save(row)
+        await embed_items(self.session, [row])  # also re-embeds its bullets
         await self.session.commit()
-        # Phase 2: re-embed this one item here (docs/components/career-profile.md).
         return ProfileItem.model_validate(row)
 
     async def delete_item(self, user_id: uuid.UUID, item_id: str) -> None:
@@ -113,6 +115,7 @@ class ProfileService:
         await self.repo.set_personal(user_id, merged)
 
         id_map: dict[str, str] = {}
+        created: list[ProfileItemRow] = []
         parents = [d for d in draft.items if d.type not in BULLET_PARENT]
         bullets = [d for d in draft.items if d.type in BULLET_PARENT]
         for d in parents + bullets:
@@ -129,8 +132,9 @@ class ProfileService:
                 **d.model_dump(include=set(ProfileItemCreate.model_fields) - {"type", "parent_id"}),
             )
             row = await self._build_row(user_id, body, "import")
-            await self.repo.add_item(row)
+            created.append(await self.repo.add_item(row))
             id_map[d.temp_id] = row.id
+        await embed_items(self.session, created)
         await self.session.commit()
         return await self.get_profile(user_id)
 
