@@ -37,13 +37,16 @@ demo.
 
 ## Phase 3 — Agentic workflow  [v1 phase 3–4]
 **Demo:** click Generate, watch the agents run live, answer a gap question, and get a validated draft.
-- [ ] `TailoringState`, graph wiring and checkpointer
-- [ ] `ask_user_gaps` interrupt, with resume via the API
-- [ ] `resume_planner`, `resume_writer` (with evidence IDs), `critic`
-- [ ] `fact_validator` (deterministic layer + LLM judge)
-- [ ] `ats_scorer` and the revision loop with `max_rounds`
-- [ ] SSE event stream and an agent timeline in the UI
-- [ ] Adversarial fact-validation test set (target ≥ 95% catch rate)
+- [x] `TailoringState`, graph wiring, and a Postgres checkpointer (in-memory for tests)
+- [x] `ask_user_gaps` interrupt, with resume via the API; confirmed answers are saved as `gap_answer` profile items
+- [x] `resume_planner` (deterministic, evidence-driven), `resume_writer` (LLM, or extractive when no key, always with evidence IDs), `critic` (rule-based)
+- [x] `fact_validator`: deterministic layer for IDs, numbers and tools, plus an LLM judge for AI-written bullets
+- [x] `ats_scorer` (5 of 6 checks; parseability waits for Phase 4 rendering) and the revision loop with `max_rounds`
+- [x] `human_review` interrupt (approve, or revise with feedback) that strips unsupported bullets
+- [x] SSE event stream (POST) and the *Resume Studio* agent timeline
+- [ ] Scoped "improve this bullet" / "regenerate section" endpoints
+- [ ] Run against real LLMs and tune prompts (needs an API key)
+- [ ] Adversarial fact-validation test set (target ≥ 95% catch rate). Started: unit cases for inflated numbers, invented tools and fake IDs
 
 ## Phase 4 — Productisation  [v1 phase 5–7]
 **Demo:** the full journey from profile to downloaded PDF, with history.

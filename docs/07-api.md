@@ -36,10 +36,15 @@ OpenAPI docs at `/docs` once implemented; this page is the design contract.
 ## Generation runs (LangGraph)
 | Method | Path | Purpose |
 |---|---|---|
-| POST | `/applications/{id}/generate` | Start a tailoring run → `{run_id}` |
-| GET | `/runs/{run_id}/events` | **SSE** stream of node progress and interrupts |
-| GET | `/runs/{run_id}/state` | Current snapshot (draft, gaps, scores) |
-| POST | `/runs/{run_id}/resume` | Resume after an interrupt: `{gap_answers}` or `{human_feedback}` |
+| POST | `/applications/{id}/generate` | Start a run. The response **is** the SSE stream ✅ |
+| POST | `/runs/{run_id}/resume` | `{gap_answers: [...]}` or `{review: {action, feedback}}`. The response is the SSE stream ✅ |
+| GET | `/runs/{run_id}` | Snapshot: status, pending interrupt, draft, validation, ATS, removed bullets ✅ |
+| GET | `/applications/{id}/runs` | Runs for an application ✅ |
+
+SSE events: `node` `{node, summary}` · `needs_input` (the interrupt payload) ·
+`error` · `state` (a `RunView`, always last). Streaming is done with **POST**,
+not a separate `GET /events`, so one request both starts the work and carries
+its progress, with no in-memory broker. The browser reads it with `fetch`.
 | POST | `/runs/{run_id}/bullets/{bullet_id}/improve` | Scoped rewrite of one bullet |
 | POST | `/runs/{run_id}/sections/{name}/regenerate` | Scoped section regeneration |
 

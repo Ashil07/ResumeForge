@@ -147,3 +147,31 @@ need to re-run the whole graph: they call `resume_writer` → `fact_validator` �
 | No evidence at all for the JD | Skip writing; tell the user the profile doesn't fit and show gaps |
 | Loop doesn't converge | Stop at `max_rounds`, show best draft + remaining issues |
 | Parseability check fails | Re-render with the plainest template; surface warning |
+
+## As implemented (Phase 3)
+
+Code: `backend/app/agents/` has `graph.py`, `state.py`, `nodes/*.py`,
+`prompts/*.v1.md` and `runtime.py`. The API layer is `app/services/runs.py`.
+
+Where the implementation refines the design above:
+
+| Topic | Design | Implementation and why |
+|---|---|---|
+| State | Pydantic objects | Plain JSON dicts. Nodes validate them with the models, which keeps checkpoints portable across code changes |
+| Dependencies | n/a | A DB sessionmaker and `user_id` are passed in `config["configurable"]["deps"]`, never checkpointed |
+| Planner | LLM | Deterministic. Entries are ranked by summed evidence score × requirement weight, so it's explainable and free |
+| Writer without an LLM | n/a | **Extractive**: your own bullets verbatim, in planned order. It can't hallucinate, and the loop is skipped because it can't improve |
+| Writer with an LLM | Writes everything | Writes **only bullet text and the summary**. Titles, dates, contact details and skills are copied from the profile in code |
+| Critic | LLM | Rule-based (action verb, number, length, repeated openers). The same per-bullet score feeds the ATS check |
+| Fact validator | Code, then LLM | As designed. Layer 1 checks IDs, **numbers** and **named tools**; a tool found only in your skills list is *partially supported*. Layer 2 (LLM judge) runs only on AI-written bullets |
+| Gap answers | Node writes the profile | The **API** saves confirmed answers (`source=gap_answer`) before resuming, so agents never write the profile |
+| After review | Revise → writer | Revise → **planner**, because instructions like "one page" change the plan |
+| ATS parseability | Read back the PDF | Shown as "after export" until Phase 4; the other weights are renormalised |
+| Streaming | `GET /events` | The POST response is the SSE stream (see `docs/07-api.md`) |
+
+Tests: `backend/tests/unit/test_agent_graph.py` runs the whole graph in memory
+with a stub retriever. It covers the gap interrupt, review, the "one page"
+revision and approval, and a fake LLM writer that invents Kubernetes and a
+number. The fact validator catches both and review strips them.
+`tests/integration/test_runs_api.py` covers the same flow over HTTP/SSE with
+Postgres.

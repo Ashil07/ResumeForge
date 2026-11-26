@@ -10,12 +10,14 @@ pipeline that analyses the JD, retrieves matching evidence from the profile
 (RAG), plans, writes, critiques and **fact-validates** a tailored resume, scores
 its ATS compatibility, and hands it to the user for review and PDF/DOCX export.
 
-**Current status: Phases 1 and 2 are implemented; Phase 3 (the LangGraph
-generation workflow) is next.** Working today:
+**Current status: Phases 1–3 are implemented; Phase 4 (export, versions,
+editor polish) is next.** Working today:
 - auth and the career profile, with resume import;
 - embeddings in pgvector;
-- JD analysis (LLM, or keyword rules when no key is set);
-- evidence retrieval and the gap report on the Job Analysis page.
+- JD analysis and the gap report;
+- the LangGraph tailoring workflow (`app/agents/`), with gap-question and
+  review interrupts, the fact validator and the ATS estimate, streamed to
+  Resume Studio over SSE.
 
 `docs/08-roadmap.md` tracks what's done; the code follows `docs/02-architecture.md`.
 
@@ -107,10 +109,13 @@ Backend code map: `app/api/routes` (HTTP) → `app/services` (use cases) →
 | `app/jd` | Taxonomy `skills.json`, rule and LLM analyzers, requirement extractor |
 | `app/llm/factory.py` | `get_llm(task)` |
 | `app/agents/prompts` | Versioned prompts |
+| `app/agents/graph.py` | The LangGraph, plus `nodes/*.py` (one file per node group) |
+| `app/services/runs.py` | Starts, resumes and streams runs |
 
 LLM keys are optional (`backend/.env`: `GEMINI_API_KEY`, `MISTRAL_API_KEY` or
 `OPENROUTER_API_KEY`). Tests force `EMBEDDING_BACKEND=hash` and
-`LLM_PROVIDER=none`, so they never download models or call APIs.
+`LLM_PROVIDER=none` and `CHECKPOINTER=memory`, so they never download models or call APIs.
+Graph changes must keep `tests/unit/test_agent_graph.py` green: it is the end-to-end truthfulness test.
 
 ## Coding conventions
 
