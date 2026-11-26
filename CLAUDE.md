@@ -10,9 +10,10 @@ pipeline that analyses the JD, retrieves matching evidence from the profile
 (RAG), plans, writes, critiques and **fact-validates** a tailored resume, scores
 its ATS compatibility, and hands it to the user for review and PDF/DOCX export.
 
-**Current status: design phase.** `docs/` holds the full design. There is no
-application code yet. `backend/` and `frontend/` will be created in Phase 1 using
-the layout in `docs/02-architecture.md`.
+**Current status: Phase 1 (Foundation) in progress.** The backend exists:
+auth, the career profile API and the rule-based resume import. The frontend is
+being scaffolded. `docs/08-roadmap.md` tracks what's done. The code follows the
+layout in `docs/02-architecture.md`.
 
 ## The non-negotiable rule
 
@@ -62,26 +63,36 @@ After changing docs, refresh the graph with `/graphify docs --update`.
 
 - **Backend:** Python 3.11+, FastAPI, Pydantic v2, LangGraph + LangChain
 - **LLMs:** Gemini / Mistral / OpenRouter, chosen per task through one `get_llm(task)` factory
-- **RAG:** Sentence-Transformers embeddings + ChromaDB (pgvector is the alternative)
-- **DB:** MongoDB or PostgreSQL/Supabase. **Still undecided:** see `docs/decisions/0003-database.md`
+- **DB:** PostgreSQL + pgvector (ADR 0003): SQLAlchemy 2 async + asyncpg, with Alembic migrations
+- **RAG:** Sentence-Transformers embeddings stored in `profile_items.embedding` (pgvector, 384-dim)
 - **Docs I/O:** PyMuPDF and python-docx for parsing; python-docx and ReportLab for output
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind
 
 ## Commands
 
-Not available yet. Fill these in when the scaffolding lands in Phase 1.
-
 ```bash
-# backend (planned)
-cd backend && uv sync                 # or: pip install -r requirements.txt
-uvicorn app.main:app --reload
-pytest
+# database (Docker Desktop must be running). Postgres+pgvector on localhost:5433
+docker compose up -d db
 
-# frontend (planned)
-cd frontend && npm install
-npm run dev
+# backend: run from backend/, uses uv
+uv sync
+cp .env.example .env                     # then set JWT_SECRET
+uv run alembic upgrade head              # create/upgrade the schema
+uv run uvicorn app.main:app --reload     # API on :8000, docs at /docs
+uv run pytest tests/unit                 # fast, no database needed
+uv run pytest                            # + integration tests (need the db; else skipped)
+uv run ruff check . && uv run ruff format .
+
+# frontend: run from frontend/
+npm install
+npm run dev                              # http://localhost:3000
 npm run lint
 ```
+
+Backend code map: `app/api/routes` (HTTP) → `app/services` (use cases) →
+`app/repositories` (SQL). Plus `app/models` (Pydantic contracts),
+`app/db/tables.py` (ORM), `app/parsing` (resume import: extract → clean →
+sections → dates/structure) and `migrations/` (Alembic).
 
 ## Coding conventions
 

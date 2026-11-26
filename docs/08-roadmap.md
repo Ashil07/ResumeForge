@@ -9,16 +9,19 @@ demo.
 - [x] Design docs: architecture, agent graph, contracts, scoring (this repo)
 - [ ] Collect 20 sample resumes and 20 JDs into `backend/tests/fixtures/`
 - [ ] Hand-label the expected requirements for 10 JDs (the golden set)
-- [ ] Resolve open decisions: DB choice ([ADR 0003](decisions/0003-database.md))
+- [x] Resolve open decisions: DB choice → Postgres + pgvector ([ADR 0003](decisions/0003-database.md))
 
 ## Phase 1 — Foundation  [v1 phase 2, part]
 **Demo:** sign up, build a profile manually or by importing a resume, and see it saved.
-- [ ] Scaffold `backend/` (FastAPI, settings, logging, health check) and `frontend/` (Next.js)
-- [ ] Auth (register/login/JWT)
-- [ ] Database and repositories; `career_profiles`, `profile_items`
-- [ ] Profile CRUD API and *My Career Profile* page
-- [ ] Resume parser (PyMuPDF / python-docx → LLM → `ProfileDraft`) with a review screen
-- [ ] Dashboard showing profile completion
+- [x] Scaffold `backend/` (FastAPI, settings, health check, Docker Postgres)
+- [ ] Scaffold `frontend/` (Next.js)
+- [x] Auth API (register/login/me with JWT)
+- [x] Database, Alembic migration and repositories; `users`, `career_profiles`, `profile_items`
+- [x] Profile CRUD API with evidence IDs, bullet-parent rules and per-user scoping
+- [x] Resume parser, rule-based (PyMuPDF / python-docx → `ProfileDraft`), plus the import/confirm API
+- [ ] Optional LLM structuring pass for layouts the rules miss (needs an API key)
+- [ ] *My Career Profile* page with an import review screen
+- [x] Profile completion API · [ ] Dashboard page
 
 ## Phase 2 — Intelligence  [v1 phase 2–3]
 **Demo:** paste a JD and see a requirement checklist with Matched / Partial / Missing and the evidence for each.
