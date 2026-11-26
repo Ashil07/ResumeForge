@@ -11,8 +11,9 @@ the profile, scores it for ATS compatibility, and hands it back to the human for
 review and export (PDF / DOCX). Each application gets its own resume version;
 the master profile is never altered.
 
-> **Status:** design phase. This repository currently contains the design
-> documentation that the implementation will follow. No application code yet.
+> **Status:** MVP implemented (Phases 1–4): profile, JD analysis, LangGraph
+> tailoring with fact validation, PDF/DOCX export and version history.
+> **New here? Start with [docs/SETUP.md](docs/SETUP.md)** to run it locally with Supabase.
 
 ## Why it's different
 
@@ -30,6 +31,7 @@ Start with **Overview**, then **Architecture**, then dip into whatever you're bu
 
 | Doc | What you'll learn |
 |---|---|
+| [docs/SETUP.md](docs/SETUP.md) | **Run it locally**: Supabase, `.env`, migrations, tests, the full journey |
 | [docs/01-overview.md](docs/01-overview.md) | The problem, the goals, the user journey, the core principle |
 | [docs/02-architecture.md](docs/02-architecture.md) | System diagram, layers, request lifecycle |
 | [docs/03-agent-workflow.md](docs/03-agent-workflow.md) | The LangGraph state machine, node by node |
