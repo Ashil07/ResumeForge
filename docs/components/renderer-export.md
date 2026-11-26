@@ -29,3 +29,16 @@ then proves the PDF is machine-readable.
 ## How to test
 Golden-file tests: render a fixed draft, extract text, compare to expected.
 Open outputs in a free ATS parser/resume-parsing library as a spot check.
+
+## As implemented (Phase 4)
+
+`backend/app/render/`: `pdf.py`, `docx.py`, `parseability.py`.
+- **PDF:** Helvetica (a standard Type 1 font, so text is real and selectable),
+  a single column, headings in caps with a rule, entry title and dates on one
+  line ("Title | Dates"), and `•` bullets. All text is XML-escaped (`<`, `&`).
+- **DOCX:** Word's built-in `Heading 1` and `List Bullet` styles, Calibri 10.5pt.
+- **Parseability:** `0.5 × headings found in order + 0.4 × bullets recovered
+  (exact, or ≥ 0.95 fuzzy) + 0.1 × contact fields`. It replaces the "after
+  export" placeholder in the ATS report, and the total is recomputed.
+- **Known limit:** Helvetica covers Latin characters only. Names in other
+  scripts need an embedded TTF font. That's future work.

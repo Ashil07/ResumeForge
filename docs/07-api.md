@@ -51,11 +51,20 @@ its progress, with no in-memory broker. The browser reads it with `fetch`.
 ## Versions & export
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/applications/{id}/versions` | List resume versions/revisions |
-| GET | `/versions/{vid}` | Draft + ATS report + validation |
-| GET | `/versions/{vid}/diff?against={vid2}` | Revision diff |
-| POST | `/versions/{vid}/export` | Render PDF + DOCX, run parseability check |
-| GET | `/versions/{vid}/files/{format}` | Download |
+| GET | `/applications/{id}/versions` | List resume versions/revisions ✅ |
+| GET | `/versions/{vid}` | Draft, ATS report, validation, and whether the profile has changed since ✅ |
+| POST | `/versions/{vid}/edit` | `{edits: [{bullet_id, text \| delete}]}` creates a **new** revision ✅ |
+| GET | `/versions/{vid}/diff?against={vid2}` | Bullet-level revision diff ✅ |
+| POST | `/versions/{vid}/export` | Render PDF + DOCX, run the parseability check, freeze the revision ✅ |
+| GET | `/versions/{vid}/files/{pdf\|docx}` | Download ✅ |
+
+An approved run creates a version automatically. Unsupported **AI-written**
+bullets block export (409). Your own edits are flagged, not blocked.
+
+## Account
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/me/delete` | `{password}`: delete the account, all data and checkpoint threads ✅ |
 
 ## Errors
 Standard shape: `{"error": {"code": "GAP_INPUT_REQUIRED", "message": "...", "details": {}}}`.

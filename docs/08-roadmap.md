@@ -50,13 +50,15 @@ demo.
 
 ## Phase 4 — Productisation  [v1 phase 5–7]
 **Demo:** the full journey from profile to downloaded PDF, with history.
-- [ ] *Resume Studio*: block editor, improve bullet, regenerate section, accept/reject, diff
-- [ ] *ATS Analysis* page with breakdown and fixes
-- [ ] Renderer: DOCX (python-docx) and PDF (ReportLab), plus the parseability check
-- [ ] Version management and *Application History*
+- [x] *Resume Studio*: per-bullet edit and delete (each save is a new revision), validation flags, diff against the parent revision
+- [ ] *Resume Studio*: AI "improve this bullet" / "regenerate section", accept/reject suggestions (need an LLM key to be useful)
+- [x] ATS breakdown with fixes, shown in Resume Studio (a separate *ATS Analysis* page wasn't needed)
+- [x] Renderer: DOCX (python-docx) and PDF (ReportLab), plus the PDF read-back parseability check that completes the ATS score
+- [x] Version management (auto-saved on approval, immutable after export, profile-change warning) and *Application History*
+- [x] Delete my account, including LangGraph checkpoints, which hold profile snapshots
 - [ ] Tune the score weights against human-rated pairs
-- [ ] Hardening: rate limits, PII-safe logging, delete-my-data
-- [ ] Deploy (e.g. frontend on Vercel; backend and DB on Render / Railway / Fly)
+- [ ] Hardening: rate limits on login/generation, structured PII-safe logging
+- [ ] Deploy (e.g. frontend on Vercel; backend and DB on Render / Railway / Fly + Supabase)
 
 ## MVP cut
 The MVP is **Phases 1–3 plus export from Phase 4**: profile in, JD in, a

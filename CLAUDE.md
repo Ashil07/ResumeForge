@@ -10,14 +10,17 @@ pipeline that analyses the JD, retrieves matching evidence from the profile
 (RAG), plans, writes, critiques and **fact-validates** a tailored resume, scores
 its ATS compatibility, and hands it to the user for review and PDF/DOCX export.
 
-**Current status: Phases 1–3 are implemented; Phase 4 (export, versions,
-editor polish) is next.** Working today:
+**Current status: Phases 1–4 are implemented (the MVP is complete). What's left:
+AI bullet-improve/regenerate, weight tuning, rate limiting, and deployment.**
+Working today:
 - auth and the career profile, with resume import;
 - embeddings in pgvector;
 - JD analysis and the gap report;
 - the LangGraph tailoring workflow (`app/agents/`), with gap-question and
   review interrupts, the fact validator and the ATS estimate, streamed to
-  Resume Studio over SSE.
+  Resume Studio over SSE;
+- versions with edits, diffs, PDF/DOCX export and the parseability check;
+- Application History and account deletion.
 
 `docs/08-roadmap.md` tracks what's done; the code follows `docs/02-architecture.md`.
 
@@ -111,6 +114,8 @@ Backend code map: `app/api/routes` (HTTP) → `app/services` (use cases) →
 | `app/agents/prompts` | Versioned prompts |
 | `app/agents/graph.py` | The LangGraph, plus `nodes/*.py` (one file per node group) |
 | `app/services/runs.py` | Starts, resumes and streams runs |
+| `app/render` | PDF, DOCX and the parseability check |
+| `app/services/versions.py` | Versions, edits, diffs and export |
 
 LLM keys are optional (`backend/.env`: `GEMINI_API_KEY`, `MISTRAL_API_KEY` or
 `OPENROUTER_API_KEY`). Tests force `EMBEDDING_BACKEND=hash` and
