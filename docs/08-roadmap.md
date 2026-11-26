@@ -14,14 +14,14 @@ demo.
 ## Phase 1 — Foundation  [v1 phase 2, part]
 **Demo:** sign up, build a profile manually or by importing a resume, and see it saved.
 - [x] Scaffold `backend/` (FastAPI, settings, health check, Docker Postgres)
-- [ ] Scaffold `frontend/` (Next.js)
+- [x] Scaffold `frontend/` (Next.js 15 + Tailwind)
 - [x] Auth API (register/login/me with JWT)
 - [x] Database, Alembic migration and repositories; `users`, `career_profiles`, `profile_items`
 - [x] Profile CRUD API with evidence IDs, bullet-parent rules and per-user scoping
 - [x] Resume parser, rule-based (PyMuPDF / python-docx → `ProfileDraft`), plus the import/confirm API
 - [ ] Optional LLM structuring pass for layouts the rules miss (needs an API key)
-- [ ] *My Career Profile* page with an import review screen
-- [x] Profile completion API · [ ] Dashboard page
+- [x] *My Career Profile* page with an import review screen, plus login/register
+- [x] Profile completion API and Dashboard page
 
 ## Phase 2 — Intelligence  [v1 phase 2–3]
 **Demo:** paste a JD and see a requirement checklist with Matched / Partial / Missing and the evidence for each.
