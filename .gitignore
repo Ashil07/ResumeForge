@@ -31,6 +31,7 @@ exports/
 
 # --- graphify (keep the report + graph, drop the cache) ---
 graphify-out/cache/
+docs/graphify-out/
 graphify-out/.graphify_python
 graphify-out/.graphify_root
 
