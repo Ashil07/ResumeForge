@@ -1,0 +1,74 @@
+"""SQLAlchemy ORM tables (stored data in docs/04-data-model.md).
+
+ORM rows stay inside the repositories layer; services and routes work with
+the Pydantic models in app/models.
+"""
+
+import uuid
+from datetime import datetime
+from typing import Any
+
+from pgvector.sqlalchemy import Vector
+from sqlalchemy import ARRAY, DateTime, ForeignKey, Integer, String, Text, Uuid, func
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+EMBEDDING_DIM = 384  # all-MiniLM-L6-v2 (docs/components/evidence-retrieval.md)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class TimestampMixin:
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class UserRow(TimestampMixin, Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+
+
+class CareerProfileRow(TimestampMixin, Base):
+    """One per user: personal details. Everything else is a ProfileItemRow."""
+
+    __tablename__ = "career_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    personal: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+
+
+class ProfileItemRow(TimestampMixin, Base):
+    """A single piece of evidence: a project, a bullet, a skill, a certification...
+
+    `id` is the evidence_id that generated resume bullets cite (ADR 0004), so it
+    is a stable, human-readable string like "proj_7f3a91c2" or "proj_7f3a91c2.b04d1".
+    """
+
+    __tablename__ = "profile_items"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    type: Mapped[str] = mapped_column(String(32), index=True)
+    parent_id: Mapped[str | None] = mapped_column(
+        String(64), ForeignKey("profile_items.id", ondelete="CASCADE"), index=True
+    )
+    text: Mapped[str] = mapped_column(Text)
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    skills: Mapped[list[str]] = mapped_column(ARRAY(String(100)), default=list)
+    start_date: Mapped[str | None] = mapped_column(String(7))
+    end_date: Mapped[str | None] = mapped_column(String(7))
+    source: Mapped[str] = mapped_column(String(16), default="manual")
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    # Filled in Phase 2 by the embedding service; NULL means "not embedded yet".
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), nullable=True)

@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     app_name: str = "ResumeForge API"
     environment: str = "dev"
 
-    database_url: str = "postgresql+asyncpg://resumeforge:resumeforge@localhost:5432/resumeforge"
+    database_url: str = "postgresql+asyncpg://resumeforge:resumeforge@localhost:5433/resumeforge"
 
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"
