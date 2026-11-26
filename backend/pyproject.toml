@@ -25,6 +25,7 @@ dependencies = [
     "langgraph>=0.6",
     "langgraph-checkpoint-postgres>=2.0",
     "psycopg[binary]>=3.2",
+    "reportlab>=4.2",
 ]
 
 [dependency-groups]
