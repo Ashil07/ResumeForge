@@ -79,3 +79,73 @@ export const SECTIONS: { type: ItemType; label: string; bullet?: ItemType }[] = 
   { type: "hackathon", label: "Hackathons & Competitions" },
   { type: "link", label: "Other links" },
 ];
+
+// --- Job analysis (backend/app/models/{jd,gaps,applications}.py) ---
+
+export type GapLabel = "matched" | "partial" | "missing";
+
+export interface Requirement {
+  id: string;
+  name: string;
+  aliases: string[];
+  priority: "required" | "preferred";
+  category: "technical_skill" | "tool" | "qualification" | "experience" | "soft_skill" | "responsibility";
+  weight: number;
+}
+
+export interface EvidenceHit {
+  evidence_id: string;
+  score: number;
+  snippet: string;
+  item_type: string;
+  keyword_match: boolean;
+}
+
+export interface GapItem {
+  requirement: Requirement;
+  label: GapLabel;
+  best_score: number;
+  evidence: EvidenceHit[];
+  question: string | null;
+}
+
+export interface AnalysisReport {
+  jd: {
+    analysis: {
+      title: string;
+      company: string | null;
+      seniority: string;
+      responsibilities: string[];
+      keywords: string[];
+    };
+    requirements: Requirement[];
+    method: "llm" | "rules";
+    warnings: string[];
+  };
+  gaps: {
+    items: GapItem[];
+    fit_percent: number;
+    matched: number;
+    partial: number;
+    missing: number;
+    unembedded_items: number;
+  };
+}
+
+export type ApplicationStatus = "draft" | "applied" | "interviewing" | "offer" | "rejected" | "withdrawn";
+
+export interface ApplicationSummary {
+  id: string;
+  company: string | null;
+  role: string | null;
+  status: ApplicationStatus;
+  created_at: string;
+  analyzed_at: string | null;
+  fit_percent: number | null;
+}
+
+export interface Application extends ApplicationSummary {
+  jd_text: string;
+  notes: string | null;
+  analysis: AnalysisReport | null;
+}

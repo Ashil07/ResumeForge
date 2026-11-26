@@ -8,6 +8,7 @@ import { auth } from "@/lib/api";
 const LINKS = [
   { href: "/", label: "Dashboard" },
   { href: "/profile", label: "My Career Profile" },
+  { href: "/jobs", label: "Job Analysis" },
 ];
 
 export function Nav() {
@@ -24,7 +25,7 @@ export function Nav() {
             key={l.href}
             href={l.href}
             className={
-              pathname === l.href ? "font-medium text-[var(--accent)]" : "text-[var(--muted)]"
+              (l.href === "/" ? pathname === "/" : pathname.startsWith(l.href)) ? "font-medium text-[var(--accent)]" : "text-[var(--muted)]"
             }
           >
             {l.label}
