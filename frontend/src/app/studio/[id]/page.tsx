@@ -16,6 +16,7 @@ import type {
   RunView,
 } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
+import { VersionPanel } from "@/components/VersionPanel";
 
 interface TimelineEntry {
   node: string;
@@ -111,14 +112,7 @@ export default function StudioPage() {
               onSubmit={(review) => stream(`/runs/${run.id}/resume`, { review })}
             />
           )}
-          {run?.status === "approved" && (
-            <section className="card">
-              <h2 className="font-medium">Approved ✓</h2>
-              <p className="mt-1 text-sm text-[var(--muted)]">
-                PDF/DOCX export and version history arrive in Phase 4.
-              </p>
-            </section>
-          )}
+          <VersionPanel applicationId={id} refreshKey={`${run?.id}:${run?.status}`} />
 
           {run?.ats && (
             <section className="card">

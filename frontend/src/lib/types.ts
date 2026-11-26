@@ -217,3 +217,30 @@ export interface RunSummary {
   ats_total: number | null;
   created_at: string;
 }
+
+// --- Resume versions (backend/app/models/versions.py) ---
+
+export interface VersionSummary {
+  id: string;
+  application_id: string;
+  run_id: string | null;
+  parent_version_id: string | null;
+  revision: number;
+  origin: "approved_run" | "user_edit";
+  created_at: string;
+  exported_at: string | null;
+  ats_total: number | null;
+}
+
+export interface Version extends VersionSummary {
+  draft: ResumeDraft;
+  validation: { checks: ClaimCheck[] } | null;
+  ats: RunView["ats"];
+  profile_changed_since: boolean;
+}
+
+export interface VersionDiff {
+  from_revision: number;
+  to_revision: number;
+  bullets: { bullet_id: string; change: "added" | "removed" | "changed"; before: string | null; after: string | null }[];
+}

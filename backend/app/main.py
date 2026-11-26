@@ -33,6 +33,7 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
+        expose_headers=["Content-Disposition"],  # lets the browser read download filenames
     )
     app.add_exception_handler(AppError, app_error_handler)
     app.include_router(api_router, prefix="/api/v1")

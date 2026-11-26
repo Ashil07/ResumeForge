@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/", label: "Dashboard" },
   { href: "/profile", label: "My Career Profile" },
   { href: "/jobs", label: "Job Analysis" },
+  { href: "/history", label: "History" },
 ];
 
 export function Nav() {

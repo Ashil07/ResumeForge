@@ -53,3 +53,16 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const json = (data: unknown) => JSON.stringify(data);
+
+/** Download an authenticated file (e.g. an exported resume) via a temporary link. */
+export async function download(path: string): Promise<void> {
+  const res = await fetch(`${API_URL}${path}`, {
+    headers: { Authorization: `Bearer ${auth.getToken() ?? ""}` },
+  });
+  if (!res.ok) throw new ApiError(res.status, "DOWNLOAD_FAILED", "Download failed");
+  const name = /filename="([^"]+)"/.exec(res.headers.get("content-disposition") ?? "")?.[1] ?? "resume";
+  const url = URL.createObjectURL(await res.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  a.click();
+  URL.revokeObjectURL(url);
+}

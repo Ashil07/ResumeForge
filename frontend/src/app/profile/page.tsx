@@ -1,10 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { ImportPanel } from "@/components/ImportPanel";
 import { ItemEditor, type ItemInput } from "@/components/ItemEditor";
-import { api, json } from "@/lib/api";
+import { api, auth, json } from "@/lib/api";
 import type { CareerProfile, ItemType, PersonalInfo, ProfileItem } from "@/lib/types";
 import { SECTIONS } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
@@ -148,7 +149,46 @@ export default function ProfilePage() {
           </section>
         );
       })}
+
+      <DangerZone />
     </div>
+  );
+}
+
+function DangerZone() {
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  async function remove() {
+    if (!confirm("Permanently delete your account, profile, applications and resumes? This cannot be undone.")) return;
+    try {
+      await api("/auth/me/delete", { method: "POST", body: json({ password }) });
+      auth.clear();
+      router.replace("/register");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't delete the account");
+    }
+  }
+  return (
+    <section className="card border-[var(--danger)]">
+      <h2 className="font-medium text-[var(--danger)]">Delete account</h2>
+      <p className="mt-1 text-sm text-[var(--muted)]">
+        Removes your profile, embeddings, applications, generation runs and every resume version.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <input
+          className="input max-w-xs"
+          type="password"
+          placeholder="Confirm with your password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button className="btn-ghost text-[var(--danger)]" disabled={!password} onClick={remove}>
+          Delete everything
+        </button>
+      </div>
+      {error && <p className="mt-2 text-sm text-[var(--danger)]">{error}</p>}
+    </section>
   );
 }
 
