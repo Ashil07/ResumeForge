@@ -1,0 +1,56 @@
+# 07 — Planned REST API
+
+Base path `/api/v1`. JSON in/out, JWT bearer auth. FastAPI generates the live
+OpenAPI docs at `/docs` once implemented; this page is the design contract.
+
+## Auth
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Create account |
+| POST | `/auth/login` | Get access token |
+| GET | `/auth/me` | Current user |
+
+## Career profile
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/profile` | Full `CareerProfile` |
+| PUT | `/profile/personal` | Update personal info |
+| POST | `/profile/items` | Add an item (embeds it) |
+| PATCH | `/profile/items/{id}` | Edit an item (re-embeds it) |
+| DELETE | `/profile/items/{id}` | Delete an item and its vectors |
+| POST | `/profile/import` | Upload a PDF/DOCX → `ProfileDraft` (not saved) |
+| POST | `/profile/import/confirm` | Save reviewed draft items |
+| GET | `/profile/completion` | Completion % by section |
+
+## Applications & job analysis
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/applications` | Create from `{company, role, jd_text}` or a JD file |
+| GET | `/applications` | List (Application History) |
+| GET | `/applications/{id}` | Detail incl. status |
+| PATCH | `/applications/{id}` | Update status/notes |
+| DELETE | `/applications/{id}` | Delete with versions and files |
+| POST | `/applications/{id}/analyze` | Run JD analysis + gap report only (Job Analysis page) |
+
+## Generation runs (LangGraph)
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/applications/{id}/generate` | Start a tailoring run → `{run_id}` |
+| GET | `/runs/{run_id}/events` | **SSE** stream of node progress and interrupts |
+| GET | `/runs/{run_id}/state` | Current snapshot (draft, gaps, scores) |
+| POST | `/runs/{run_id}/resume` | Resume after an interrupt: `{gap_answers}` or `{human_feedback}` |
+| POST | `/runs/{run_id}/bullets/{bullet_id}/improve` | Scoped rewrite of one bullet |
+| POST | `/runs/{run_id}/sections/{name}/regenerate` | Scoped section regeneration |
+
+## Versions & export
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/applications/{id}/versions` | List resume versions/revisions |
+| GET | `/versions/{vid}` | Draft + ATS report + validation |
+| GET | `/versions/{vid}/diff?against={vid2}` | Revision diff |
+| POST | `/versions/{vid}/export` | Render PDF + DOCX, run parseability check |
+| GET | `/versions/{vid}/files/{format}` | Download |
+
+## Errors
+Standard shape: `{"error": {"code": "GAP_INPUT_REQUIRED", "message": "...", "details": {}}}`.
+Use 422 for validation, 409 for "run is waiting for input", 429 for LLM rate limits surfaced to the client.
