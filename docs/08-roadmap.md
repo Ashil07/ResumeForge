@@ -25,7 +25,7 @@ demo.
 
 ## Phase 2 — Intelligence  [v1 phase 2–3]
 **Demo:** paste a JD and see a requirement checklist with Matched / Partial / Missing and the evidence for each.
-- [ ] Embedding service and ChromaDB knowledge base (embed on save, delete on remove)
+- [ ] Embedding service filling `profile_items.embedding` (pgvector): embed on save, re-embed on edit
 - [ ] `jd_analyzer` and `requirement_extractor`, plus the synonym map
 - [ ] `evidence_retriever` (vector search, keyword boost, optional re-rank)
 - [ ] `gap_analyzer` and gap questions
