@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f7f5;
+  --panel: #ffffff;
+  --fg: #1c1c1a;
+  --muted: #6b6b66;
+  --line: #e4e4df;
+  --accent: #2f5d50;
+  --accent-fg: #ffffff;
+  --warn: #9a5b00;
+  --danger: #a33a2c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151615;
+    --panel: #1d1f1d;
+    --fg: #ececea;
+    --muted: #9c9c96;
+    --line: #2e312e;
+    --accent: #7fb8a4;
+    --accent-fg: #0f1110;
+    --warn: #e0a44a;
+    --danger: #e07a6b;
+  }
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.25rem;
+}
+
+.input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.45rem 0.65rem;
+}
+.input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.btn {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-radius: 6px;
+  padding: 0.45rem 0.9rem;
+  font-weight: 500;
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.btn-ghost {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+}
