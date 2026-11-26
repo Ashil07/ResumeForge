@@ -149,3 +149,71 @@ export interface Application extends ApplicationSummary {
   notes: string | null;
   analysis: AnalysisReport | null;
 }
+
+// --- Generation runs (backend/app/models/{runs,resume}.py) ---
+
+export type RunStatus = "running" | "needs_gap_answers" | "in_review" | "approved" | "failed";
+
+export interface DraftBullet {
+  id: string;
+  text: string;
+  evidence_ids: string[];
+  requirements_covered: string[];
+  origin: "ai" | "extractive" | "user_edit";
+}
+
+export interface ResumeDraft {
+  name: string | null;
+  contact: string[];
+  summary: DraftBullet | null;
+  skills: string[];
+  sections: { name: string; entries: { item_id: string; title: string; dates: string | null; bullets: DraftBullet[] }[] }[];
+}
+
+export interface ClaimCheck {
+  bullet_id: string;
+  verdict: "supported" | "partially_supported" | "unsupported";
+  unsupported_spans: string[];
+  reason: string | null;
+  layer: "rules" | "llm";
+}
+
+export interface ATSCheck {
+  name: string;
+  label: string;
+  score: number | null;
+  weight: number;
+  details: Record<string, unknown>;
+}
+
+export interface GapQuestion {
+  requirement_id: string;
+  name: string;
+  priority: string;
+  question: string;
+}
+
+export interface RunView {
+  id: string;
+  application_id: string;
+  status: RunStatus;
+  ats_total: number | null;
+  created_at: string;
+  updated_at: string;
+  pending: { type: "gap_questions"; questions: GapQuestion[] } | { type: "review"; ats_total: number; removed_bullets: number } | null;
+  round: number;
+  writer_method: "llm" | "extractive" | null;
+  instructions: string[];
+  plan_notes: string[];
+  draft: ResumeDraft | null;
+  validation: { checks: ClaimCheck[]; llm_judge_used: boolean } | null;
+  ats: { total: number; checks: ATSCheck[]; missing_keywords: string[]; fixes: string[] } | null;
+  removed_bullets: { bullet: DraftBullet; reason: string | null }[];
+}
+
+export interface RunSummary {
+  id: string;
+  status: RunStatus;
+  ats_total: number | null;
+  created_at: string;
+}

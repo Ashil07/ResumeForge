@@ -61,6 +61,11 @@ export default function JobDetailPage() {
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">{app.role ?? "Untitled role"}</h1>
           <p className="text-[var(--muted)]">{[app.company, app.status].filter(Boolean).join(" · ")}</p>
         </div>
+        {report && (
+          <Link href={`/studio/${id}`} className="btn text-sm">
+            Generate tailored resume
+          </Link>
+        )}
         <button className="btn-ghost text-sm" onClick={reanalyse} disabled={busy}>
           {busy ? "Analysing…" : "Re-analyse"}
         </button>
