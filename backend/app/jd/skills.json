@@ -77,7 +77,7 @@
     "supabase": {"category": "tool", "aliases": []},
     "firebase": {"category": "tool", "aliases": []},
 
-    "docker": {"category": "tool", "aliases": ["containers", "containerization", "containerisation"]},
+    "docker": {"category": "tool", "aliases": []},
     "kubernetes": {"category": "tool", "aliases": ["k8s"]},
     "aws": {"category": "tool", "aliases": ["amazon web services"]},
     "gcp": {"category": "tool", "aliases": ["google cloud", "google cloud platform"]},

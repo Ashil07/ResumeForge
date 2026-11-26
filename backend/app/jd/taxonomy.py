@@ -104,5 +104,7 @@ def find_mentions(text: str) -> list[Mention]:
 
 def mentions(text: str, skill: str) -> bool:
     """Does `text` mention canonical `skill` (by name or any alias)?"""
-    terms = [skill, *aliases_of(skill)]
+    # Ambiguous aliases ("testing", "agents") never count as an explicit mention:
+    # a keyword match must be unambiguous evidence (truthfulness, ADR 0004).
+    terms = [skill, *(a for a in aliases_of(skill) if a not in _TEXT_MATCH_STOPLIST)]
     return any(re.search(rf"(?<![\w+#.]){re.escape(t)}(?![\w+#])", text, re.I) for t in terms if t)
