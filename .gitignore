@@ -31,6 +31,8 @@ exports/
 
 # --- graphify (keep the report + graph, drop the cache) ---
 graphify-out/cache/
+graphify-out/.graphify_python
+graphify-out/.graphify_root
 
 # --- OS / editors ---
 .DS_Store

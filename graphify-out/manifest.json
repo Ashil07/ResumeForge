@@ -1,0 +1,170 @@
+{
+  "docs/01-overview.md": {
+    "mtime": 1795674747.761263,
+    "seen": 1795675420.8183286,
+    "ast_hash": "434608675493728f2e6108ec45b6cf6e",
+    "semantic_hash": "434608675493728f2e6108ec45b6cf6e"
+  },
+  "docs/02-architecture.md": {
+    "mtime": 1795674806.8339448,
+    "seen": 1795675420.8183286,
+    "ast_hash": "5e26c15f6f66425af85d3eab8f74141f",
+    "semantic_hash": "5e26c15f6f66425af85d3eab8f74141f"
+  },
+  "docs/03-agent-workflow.md": {
+    "mtime": 1795674807.468199,
+    "seen": 1795675420.8183286,
+    "ast_hash": "29e464aef98193f300ac7f0ca369c01a",
+    "semantic_hash": "29e464aef98193f300ac7f0ca369c01a"
+  },
+  "docs/04-data-model.md": {
+    "mtime": 1795674945.211463,
+    "seen": 1795675420.8183286,
+    "ast_hash": "4e9919c294832e510384e7ed6a473343",
+    "semantic_hash": "4e9919c294832e510384e7ed6a473343"
+  },
+  "docs/05-ats-scoring.md": {
+    "mtime": 1795675022.3884697,
+    "seen": 1795675420.8183286,
+    "ast_hash": "ca6c413f239b138dbaf331ef925de4a5",
+    "semantic_hash": "ca6c413f239b138dbaf331ef925de4a5"
+  },
+  "docs/06-tech-stack.md": {
+    "mtime": 1795675024.3746328,
+    "seen": 1795675420.8183286,
+    "ast_hash": "f688c614ed7047bc672a09ba51792e6b",
+    "semantic_hash": "f688c614ed7047bc672a09ba51792e6b"
+  },
+  "docs/07-api.md": {
+    "mtime": 1795674945.8004353,
+    "seen": 1795675420.8183286,
+    "ast_hash": "950b86d1eab277c4557365b3ae42645d",
+    "semantic_hash": "950b86d1eab277c4557365b3ae42645d"
+  },
+  "docs/08-roadmap.md": {
+    "mtime": 1795675024.965479,
+    "seen": 1795675420.8183286,
+    "ast_hash": "213c6191a53abe7e37829c1725d84495",
+    "semantic_hash": "213c6191a53abe7e37829c1725d84495"
+  },
+  "docs/09-glossary.md": {
+    "mtime": 1795674748.3776867,
+    "seen": 1795675420.8183286,
+    "ast_hash": "976fa89eb1b768ef390012e3375b4b15",
+    "semantic_hash": "976fa89eb1b768ef390012e3375b4b15"
+  },
+  "docs/components/README.md": {
+    "mtime": 1795674904.011662,
+    "seen": 1795675420.8183286,
+    "ast_hash": "5576accfd30ab4807c68bc55805244d9",
+    "semantic_hash": "5576accfd30ab4807c68bc55805244d9"
+  },
+  "docs/components/career-profile.md": {
+    "mtime": 1795674904.6663225,
+    "seen": 1795675420.8183286,
+    "ast_hash": "2b2efb72b580d2453abe6e0a35427a71",
+    "semantic_hash": "2b2efb72b580d2453abe6e0a35427a71"
+  },
+  "docs/components/evidence-retrieval.md": {
+    "mtime": 1795674906.5141735,
+    "seen": 1795675420.8183286,
+    "ast_hash": "1885f9265c1b1cf7321ed3b52f367b49",
+    "semantic_hash": "1885f9265c1b1cf7321ed3b52f367b49"
+  },
+  "docs/components/fact-validator.md": {
+    "mtime": 1795674907.7634861,
+    "seen": 1795675420.8183286,
+    "ast_hash": "fb5e10acddbdbd2013abe6179656d9ba",
+    "semantic_hash": "fb5e10acddbdbd2013abe6179656d9ba"
+  },
+  "docs/components/frontend.md": {
+    "mtime": 1795674910.2300656,
+    "seen": 1795675420.8183286,
+    "ast_hash": "f08d74d13d64b1ad45e7ee79c99a817a",
+    "semantic_hash": "f08d74d13d64b1ad45e7ee79c99a817a"
+  },
+  "docs/components/jd-intelligence.md": {
+    "mtime": 1795674905.9272797,
+    "seen": 1795675420.8183286,
+    "ast_hash": "3b7f1d9c08d700a8a119593ee7fa1e5d",
+    "semantic_hash": "3b7f1d9c08d700a8a119593ee7fa1e5d"
+  },
+  "docs/components/renderer-export.md": {
+    "mtime": 1795674908.988196,
+    "seen": 1795675420.8183286,
+    "ast_hash": "ade9c82fc88d1f6a316dadc263ac431e",
+    "semantic_hash": "ade9c82fc88d1f6a316dadc263ac431e"
+  },
+  "docs/components/resume-generation.md": {
+    "mtime": 1795674907.1628528,
+    "seen": 1795675420.8183286,
+    "ast_hash": "979edf29670ab5d0295b31453e0ba1d9",
+    "semantic_hash": "979edf29670ab5d0295b31453e0ba1d9"
+  },
+  "docs/components/resume-parser.md": {
+    "mtime": 1795674905.3172264,
+    "seen": 1795675420.8183286,
+    "ast_hash": "5c5eb6e7de4c848f2c9554fe0a1b14b1",
+    "semantic_hash": "5c5eb6e7de4c848f2c9554fe0a1b14b1"
+  },
+  "docs/components/resume-studio.md": {
+    "mtime": 1795674908.3814056,
+    "seen": 1795675420.8183286,
+    "ast_hash": "565d0222b789ed14d45afcbd6cb05e07",
+    "semantic_hash": "565d0222b789ed14d45afcbd6cb05e07"
+  },
+  "docs/components/version-management.md": {
+    "mtime": 1795674909.6337392,
+    "seen": 1795675420.8183286,
+    "ast_hash": "e515f212fd88072fbc7cc50e4dfaaffd",
+    "semantic_hash": "e515f212fd88072fbc7cc50e4dfaaffd"
+  },
+  "docs/decisions/0001-v1-to-v2-scope.md": {
+    "mtime": 1795675026.1554127,
+    "seen": 1795675420.8183286,
+    "ast_hash": "25d712b020779c23f0d0612b807bf8ac",
+    "semantic_hash": "25d712b020779c23f0d0612b807bf8ac"
+  },
+  "docs/decisions/0002-pdf-generation.md": {
+    "mtime": 1795675026.739235,
+    "seen": 1795675420.8183286,
+    "ast_hash": "331554680846b3965cf2e718362a46bb",
+    "semantic_hash": "331554680846b3965cf2e718362a46bb"
+  },
+  "docs/decisions/0003-database.md": {
+    "mtime": 1795675027.338401,
+    "seen": 1795675420.8183286,
+    "ast_hash": "a7c983ebb2597924e42e242c499e7f67",
+    "semantic_hash": "a7c983ebb2597924e42e242c499e7f67"
+  },
+  "docs/decisions/0004-evidence-ids.md": {
+    "mtime": 1795675027.9421642,
+    "seen": 1795675420.8183286,
+    "ast_hash": "cb055bbad09148c0dccc6361a5d61009",
+    "semantic_hash": "cb055bbad09148c0dccc6361a5d61009"
+  },
+  "docs/decisions/0005-deterministic-ats-score.md": {
+    "mtime": 1795675028.5623477,
+    "seen": 1795675420.8183286,
+    "ast_hash": "3b529f8c386cd4b339f9a5d6e4d87a43",
+    "semantic_hash": "3b529f8c386cd4b339f9a5d6e4d87a43"
+  },
+  "docs/decisions/README.md": {
+    "mtime": 1795675025.5587552,
+    "seen": 1795675420.8183286,
+    "ast_hash": "0368ab7173dc9211ff922228851946c2",
+    "semantic_hash": "0368ab7173dc9211ff922228851946c2"
+  },
+  "docs/proposal/project-brief.md": {
+    "mtime": 1795674709.7453458,
+    "seen": 1795675420.8183286,
+    "ast_hash": "488232d18755ee3d5a5199b8524a8f2e",
+    "semantic_hash": "488232d18755ee3d5a5199b8524a8f2e"
+  },
+  "docs/proposal/ResumeForge_Project_Proposal_v1.pdf": {
+    "mtime": 1795674681.0961826,
+    "seen": 1795675420.8183286,
+    "ast_hash": "d273489409fde9a6e9f7fa8447a7bc7a",
+    "semantic_hash": "d273489409fde9a6e9f7fa8447a7bc7a"
+  }
+}
