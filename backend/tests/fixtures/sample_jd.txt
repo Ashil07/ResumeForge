@@ -1,0 +1,24 @@
+AI Engineer Intern
+Nimbus Labs · Bengaluru (Hybrid)
+
+About us
+We are a fast-growing startup building AI copilots. We love Kubernetes.
+
+What you'll do
+• Build retrieval-augmented generation (RAG) pipelines over customer documents
+• Develop REST APIs in Python with FastAPI
+• Evaluate LLM outputs and improve prompts
+
+Requirements
+• Strong Python skills
+• Experience with LangChain or LangGraph
+• Understanding of embeddings and vector databases
+• Pursuing a B.Tech/B.E. in Computer Science or a related field
+
+Nice to have
+• Docker
+• Familiarity with PostgreSQL
+• Exposure to AWS is a plus
+
+Benefits
+• Free lunch and a MacBook
