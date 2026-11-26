@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 
 from app.agents.evidence import EvidenceIndex, format_dates
 from app.agents.state import TailoringState
+from app.core.logging import log_failure
 from app.jd import taxonomy
 from app.llm.factory import get_llm
 from app.models.gaps import EvidenceHit
@@ -252,8 +253,8 @@ async def resume_writer(state: TailoringState) -> TailoringState:
                 llm, profile, plan, reqs, jd.analysis.title, instructions, feedback_from(state)
             )
             method = "llm"
-        except Exception:
-            log.warning("LLM writer failed; falling back to extractive", exc_info=True)
+        except Exception as exc:
+            log_failure(log, "LLM writer (falling back to extractive)", exc)
     if draft is None:
         draft = write_extractive(profile, plan, reqs, evidence)
     return {

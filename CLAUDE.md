@@ -11,7 +11,7 @@ pipeline that analyses the JD, retrieves matching evidence from the profile
 its ATS compatibility, and hands it to the user for review and PDF/DOCX export.
 
 **Current status: Phases 1–4 are implemented (the MVP is complete). What's left:
-AI bullet-improve/regenerate, weight tuning, PII-safe logging, and deployment.**
+AI bullet-improve/regenerate, weight tuning, and deployment.**
 Working today:
 - auth and the career profile, with resume import;
 - embeddings in pgvector;
@@ -149,9 +149,13 @@ Graph changes must keep `tests/unit/test_agent_graph.py` green: it is the end-to
   gets `dependencies=[rate_limited("<name>")]` with a `LIMITS` entry in
   `app/core/ratelimit.py`. Auth endpoints call `ratelimit.check` directly.
 
-**Privacy**
+**Privacy and logging**
 - Secrets come only from `.env` (commit `.env.example`, never `.env`).
-- Don't log full resume or JD text, or any PII.
+- Log **IDs**, never content: no resume, JD, prompt or LLM text, emails, names or
+  request bodies. Redaction in `app/core/logging.py` is a safety net, not permission.
+- Wrap third-party/LLM failures with `log_failure(log, "what", exc)`, which logs
+  the type only at WARNING and the traceback at DEBUG. Don't use `log.exception`
+  around LLM calls.
 
 **Product wording**
 - Always call the score an *estimated* ATS compatibility score. Never pass/fail.

@@ -58,7 +58,8 @@ demo.
 - [x] Delete my account, including LangGraph checkpoints, which hold profile snapshots
 - [ ] Tune the score weights against human-rated pairs
 - [x] Rate limiting: login (per IP and email), registration, runs, analyses, file parses, exports
-- [ ] Structured, PII-safe logging; Redis-backed limiter for multi-instance deploys
+- [x] Structured, PII-safe logging (redaction, request IDs, route-template access log, JSON output)
+- [ ] Redis-backed limiter for multi-instance deploys; LLM token/latency tracing
 - [ ] Deploy (e.g. frontend on Vercel; backend and DB on Render / Railway / Fly + Supabase)
 
 ## MVP cut

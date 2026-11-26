@@ -13,6 +13,8 @@ from app.agents.runtime import compiled_graph
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.errors import AppError, app_error_handler
+from app.core.logging import configure_logging
+from app.core.request_log import RequestLogMiddleware
 
 
 @asynccontextmanager
@@ -25,6 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    configure_logging()
     app = FastAPI(title=settings.app_name, version="0.1.0", lifespan=lifespan)
 
     app.add_middleware(
@@ -33,8 +36,9 @@ def create_app() -> FastAPI:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["Content-Disposition"],  # lets the browser read download filenames
+        expose_headers=["Content-Disposition", "X-Request-ID"],
     )
+    app.add_middleware(RequestLogMiddleware)  # outermost: sees every request, adds X-Request-ID
     app.add_exception_handler(AppError, app_error_handler)
     app.include_router(api_router, prefix="/api/v1")
     return app

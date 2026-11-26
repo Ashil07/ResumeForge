@@ -11,6 +11,7 @@ import logging
 import re
 from pathlib import Path
 
+from app.core.logging import log_failure
 from app.jd import rules, taxonomy
 from app.jd.requirements import extract_requirements
 from app.llm.factory import get_llm
@@ -47,8 +48,8 @@ async def analyze_jd(jd_text: str) -> JDResult:
                 requirements=extract_requirements(analysis, counts),
                 method="llm",
             )
-        except Exception:
-            log.warning("LLM JD analysis failed; using rules", exc_info=True)
+        except Exception as exc:
+            log_failure(log, "LLM JD analysis (using rules)", exc)
             warnings.append(
                 "The AI analyzer was unavailable, so a keyword-based analysis was used."
             )

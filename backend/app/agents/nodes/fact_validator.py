@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 from app.agents.evidence import EvidenceIndex
 from app.agents.state import TailoringState
+from app.core.logging import log_failure
 from app.jd import taxonomy
 from app.llm.factory import get_llm
 from app.models.profile import CareerProfile
@@ -104,8 +105,8 @@ async def validate_draft(
                         reason="the fact checker found unsupported claims: "
                         + "; ".join(j.unsupported_spans),
                     )
-            except Exception:
-                log.warning("LLM judge failed for %s", b.id, exc_info=True)
+            except Exception as exc:
+                log_failure(log, f"LLM judge for bullet {b.id}", exc)
     return ValidationReport(checks=checks, llm_judge_used=judged)
 
 

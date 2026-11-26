@@ -172,9 +172,26 @@ understanding/generation is actually needed.
 full resume text or PII, scope every query by `user_id`, and let users delete
 their profile and all derived vectors.
 
-**Observability.** Log each node's duration, token usage and output size per
-run (LangSmith or simple structured logs). This is how you'll tune prompts and
-cost.
+**Observability and PII-safe logging.** Implemented in `backend/app/core/logging.py`
+and `request_log.py`.
+- **One access line per request:** method, route *template*
+  (`/api/v1/versions/{version_id}`), status, duration and an `X-Request-ID`
+  (also returned to the client). **Never** query strings, bodies, client IPs or
+  emails.
+- **Redaction:** every formatted line, tracebacks included, is redacted.
+  Emails, phone numbers, bearer tokens, JWTs, API keys,
+  `password=`/`token=` values and URL query strings are masked, and lines are
+  capped at 4,000 characters.
+- **LLM failures:** logged as the exception *type* only at WARNING. Provider
+  errors can echo prompt text, i.e. resume content. The redacted traceback
+  goes to DEBUG only.
+- **uvicorn:** its loggers go through the same formatter. Its own access log is
+  silenced, because it would print query strings and IPs.
+- **Format:** `LOG_FORMAT=json` for log collectors, `text` for local development.
+
+Rule for contributors: log **IDs**, never content. Redaction is a safety net,
+not permission. A regex can't recognise a pasted paragraph about a person.
+Per-node token and latency tracing (LangSmith or Langfuse) is still future work.
 
 **Rate limiting.** `backend/app/core/ratelimit.py` is a sliding-window
 limiter. Over the limit, a request gets **429** with `Retry-After`.

@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     cors_origins: list[str] = ["http://localhost:3000"]
     max_upload_mb: int = 5
 
+    # --- Logging (app/core/logging.py): always PII-redacted ---
+    log_level: str = "INFO"
+    log_format: str = "text"  # text | json
+
     # --- Rate limiting (app/core/ratelimit.py) ---
     rate_limit_enabled: bool = True
     # Only behind a proxy you control: read the client IP from X-Forwarded-For.
