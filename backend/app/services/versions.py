@@ -139,6 +139,9 @@ class VersionService:
         # your own facts, but unsupported lines are shown so you can add them to your profile.
         validation = await validate_draft(draft, profile, use_llm=False)
         ats = await self._rescore(base.application_id, draft)
+
+        if ats is None and base.ats:
+            ats = ATSReport.model_validate(base.ats)
         row = ResumeVersionRow(
             user_id=user_id,
             application_id=base.application_id,

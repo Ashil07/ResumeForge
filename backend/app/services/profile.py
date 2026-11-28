@@ -81,6 +81,7 @@ class ProfileService:
         row = await self.repo.add_item(row)
         await embed_items(self.session, [row])
         await self.session.commit()
+        await self.session.refresh(row)
         return ProfileItem.model_validate(row)
 
     async def update_item(
@@ -97,6 +98,7 @@ class ProfileService:
         row = await self.repo.save(row)
         await embed_items(self.session, [row])  # also re-embeds its bullets
         await self.session.commit()
+        await self.session.refresh(row)
         return ProfileItem.model_validate(row)
 
     async def delete_item(self, user_id: uuid.UUID, item_id: str) -> None:
