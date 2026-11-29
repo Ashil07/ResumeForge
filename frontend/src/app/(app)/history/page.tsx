@@ -38,7 +38,7 @@ export default function HistoryPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Application History</h1>
+        <h1 className="h-page">Application History</h1>
         <p className="mt-1 text-[var(--muted)]">
           Every job you&apos;ve tailored for, with the exact resume version you used. Your career profile is never
           changed by tailoring.
@@ -76,7 +76,7 @@ export default function HistoryPage() {
                         {r.role ?? "Untitled role"}
                       </Link>
                       <p className="text-[var(--muted)]">
-                        {[r.company, new Date(r.created_at).toLocaleDateString()].filter(Boolean).join(" · ")}
+                        {r.company ? `${r.company}, ` : ""}added {new Date(r.created_at).toLocaleDateString()}
                       </p>
                     </td>
                     <td className="p-3 tabular-nums">{r.fit_percent !== null ? `${r.fit_percent}%` : "—"}</td>
@@ -86,7 +86,7 @@ export default function HistoryPage() {
                           <p>
                             v{latest.revision}
                             {latest.ats_total !== null && (
-                              <span className="text-[var(--muted)]"> · ATS {latest.ats_total}</span>
+                              <span className="text-[var(--muted)]">, ATS estimate {latest.ats_total}</span>
                             )}
                           </p>
                           {exported && (

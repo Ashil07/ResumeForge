@@ -56,7 +56,7 @@ export default function JobsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Job Analysis</h1>
+        <h1 className="h-page">Job Analysis</h1>
         <p className="mt-1 text-[var(--muted)]">
           Paste a job description to see which requirements your profile already proves.
         </p>
@@ -97,7 +97,7 @@ export default function JobsPage() {
       </form>
 
       <section className="card">
-        <h2 className="font-medium">Your applications</h2>
+        <h2 className="h-section">Your applications</h2>
         {!apps ? (
           <p className="mt-2 text-sm text-[var(--muted)]">Loading…</p>
         ) : apps.length === 0 ? (
@@ -112,7 +112,7 @@ export default function JobsPage() {
                     <p className="text-sm text-[var(--muted)]">
                       {[a.company, a.status, new Date(a.created_at).toLocaleDateString()]
                         .filter(Boolean)
-                        .join(" · ")}
+                        .join(", ")}
                     </p>
                   </div>
                   {a.fit_percent !== null && (

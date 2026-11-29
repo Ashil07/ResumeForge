@@ -157,6 +157,14 @@ Graph changes must keep `tests/unit/test_agent_graph.py` green: it is the end-to
   the type only at WARNING and the traceback at DEBUG. Don't use `log.exception`
   around LLM calls.
 
+**Frontend design**
+- Follow `DESIGN.md`: tokens in `frontend/src/app/globals.css`, Newsreader + Schibsted
+  Grotesk, light/dark via CSS variables (never hard-code colours).
+- Routes: `/` is the marketing page; the app lives in the `(app)` route group
+  (`/dashboard`, `/profile`, `/jobs`, `/studio/[id]`, `/history`).
+- No template tells: no ALL-CAPS eyebrows, `A · B · C` joins, `→` in buttons or
+  identical card grids. Check new pages at 375px wide and in both themes.
+
 **Product wording**
 - Always call the score an *estimated* ATS compatibility score. Never pass/fail.
 

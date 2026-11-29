@@ -60,7 +60,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">My Career Profile</h1>
+        <h1 className="h-page">My Career Profile</h1>
         <p className="mt-1 text-[var(--muted)]">
           Your single source of truth. Tailored resumes only ever use what&apos;s here.
         </p>
@@ -74,7 +74,7 @@ export default function ProfilePage() {
         return (
           <section key={section.type} className="card">
             <div className="flex items-center justify-between">
-              <h2 className="font-medium">{section.label}</h2>
+              <h2 className="h-section">{section.label}</h2>
               <button className="btn-ghost text-sm" onClick={() => setAdding(section.type)}>
                 + Add
               </button>
@@ -200,7 +200,7 @@ function ItemRow({ item, onDelete }: { item: ProfileItem; onDelete: (i: ProfileI
         <span>{item.text}</span>
         {dates && <span className="ml-2 text-sm text-[var(--muted)]">{dates}</span>}
         {item.skills.length > 0 && item.type !== "skill" && (
-          <span className="ml-2 text-xs text-[var(--muted)]">{item.skills.join(" · ")}</span>
+          <span className="ml-2 text-xs text-[var(--muted)]">{item.skills.join(", ")}</span>
         )}
       </div>
       <code className="hidden text-xs text-[var(--muted)] sm:inline" title="Evidence ID">
@@ -242,7 +242,7 @@ function PersonalForm({ initial, onSaved }: { initial: PersonalInfo; onSaved: ()
 
   return (
     <form onSubmit={save} className="card">
-      <h2 className="font-medium">Personal details</h2>
+      <h2 className="h-section">Personal details</h2>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         {fields.map(([key, label]) => (
           <label key={key} className={`block text-sm ${key === "headline" ? "sm:col-span-2" : ""}`}>
@@ -257,7 +257,7 @@ function PersonalForm({ initial, onSaved }: { initial: PersonalInfo; onSaved: ()
       </div>
       {form.links.length > 0 && (
         <p className="mt-3 text-sm text-[var(--muted)]">
-          Links: {form.links.map((l) => `${l.label}: ${l.url}`).join(" · ")}
+          Links: {form.links.map((l) => `${l.label} (${l.url})`).join(", ")}
         </p>
       )}
       <div className="mt-4 flex items-center gap-3">

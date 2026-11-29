@@ -1,68 +1,333 @@
 @import "tailwindcss";
 
+/* ResumeForge design tokens: see DESIGN.md.
+   Ink-and-proofreading vernacular: cool paper, ink text, ultramarine citations,
+   proof marks (green verified / ochre partly supported / crimson removed). */
+
 :root {
-  --bg: #f7f7f5;
+  --bg: #f6f7f9;
   --panel: #ffffff;
-  --fg: #1c1c1a;
-  --muted: #6b6b66;
-  --line: #e4e4df;
-  --accent: #2f5d50;
+  --fg: #1b2230;
+  --muted: #5d6677;
+  --faint: #8a92a1;
+  --line: #e3e6ec;
+  --line-strong: #cdd2db;
+  --accent: #2b3fbf;
+  --accent-hover: #2233a3;
   --accent-fg: #ffffff;
-  --warn: #9a5b00;
-  --danger: #a33a2c;
+  --accent-soft: #e9ecfb;
+  --ok: #1f7a55;
+  --warn: #9a6400;
+  --danger: #b4233a;
+  /* highlighter tints for the job description */
+  --hl-ok: #d7f0e3;
+  --hl-warn: #f8e7c2;
+  --hl-miss: #f7dde1;
+  --focus: #2b3fbf;
+  --radius: 8px;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #151615;
-    --panel: #1d1f1d;
-    --fg: #ececea;
-    --muted: #9c9c96;
-    --line: #2e312e;
-    --accent: #7fb8a4;
-    --accent-fg: #0f1110;
-    --warn: #e0a44a;
-    --danger: #e07a6b;
+  :root:not([data-theme="light"]) {
+    --bg: #11141b;
+    --panel: #181c25;
+    --fg: #e4e7ee;
+    --muted: #9aa2b2;
+    --faint: #6f7787;
+    --line: #262b37;
+    --line-strong: #353b4a;
+    --accent: #9aa9ff;
+    --accent-hover: #b4c0ff;
+    --accent-fg: #11141b;
+    --accent-soft: #1f2540;
+    --ok: #5fc398;
+    --warn: #e2b357;
+    --danger: #f08a98;
+    --hl-ok: #173a2c;
+    --hl-warn: #3d3016;
+    --hl-miss: #43212a;
+    --focus: #9aa9ff;
+    color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #11141b;
+  --panel: #181c25;
+  --fg: #e4e7ee;
+  --muted: #9aa2b2;
+  --faint: #6f7787;
+  --line: #262b37;
+  --line-strong: #353b4a;
+  --accent: #9aa9ff;
+  --accent-hover: #b4c0ff;
+  --accent-fg: #11141b;
+  --accent-soft: #1f2540;
+  --ok: #5fc398;
+  --warn: #e2b357;
+  --danger: #f08a98;
+  --hl-ok: #173a2c;
+  --hl-warn: #3d3016;
+  --hl-miss: #43212a;
+  --focus: #9aa9ff;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-sans);
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
   background: var(--bg);
   color: var(--fg);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  font-feature-settings: "ss01";
 }
 
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 1.25rem;
+::selection {
+  background: var(--accent-soft);
 }
 
-.input {
-  width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.45rem 0.65rem;
-}
-.input:focus {
-  outline: 2px solid var(--accent);
-  outline-offset: -1px;
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
-.btn {
-  background: var(--accent);
-  color: var(--accent-fg);
-  border-radius: 6px;
-  padding: 0.45rem 0.9rem;
-  font-weight: 500;
+/* Component classes live in a layer so Tailwind utilities (hidden, p-*, w-*) can
+   override them; unlayered CSS would beat every utility. */
+@layer components {
+  /* ---- type ---------------------------------------------------------------- */
+
+  .serif {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+  }
+
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
+  }
+
+  .h-page {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.25rem);
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+
+  .h-section {
+    font-family: var(--font-serif);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  .lede {
+    color: var(--muted);
+    max-width: 62ch;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---- surfaces -------------------------------------------------------------- */
+
+  /* A panel: one radius, one hairline border, no drop shadow. Hierarchy comes from
+     spacing and the document sheet, not from stacking identical cards. */
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .card {
+      padding: 1.5rem;
+    }
+  }
+
+  /* The resume itself: a sheet of paper, set in the serif. */
+  .sheet {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    padding: 1.5rem 1.25rem;
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 640px) {
+    .sheet {
+      padding: 2.5rem 2.75rem;
+    }
+  }
+
+  .sheet h3 {
+    font-family: var(--font-serif);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    font-size: 1.05rem;
+    color: var(--fg);
+    border-bottom: 1px solid var(--line-strong);
+    padding-bottom: 0.15rem;
+  }
+
+  /* ---- controls -------------------------------------------------------------- */
+
+  .input {
+    width: 100%;
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 0.55rem 0.7rem;
+    font-size: 15px;
+  }
+
+  .input::placeholder {
+    color: var(--faint);
+  }
+
+  .input:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: -1px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    font-weight: 550;
+    font-size: 15px;
+    transition: background-color 120ms ease;
+  }
+
+  .btn:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--fg);
+    border-radius: 6px;
+    padding: 0.45rem 0.9rem;
+    font-weight: 500;
+    transition: border-color 120ms ease, background-color 120ms ease;
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--faint);
+    background: var(--accent-soft);
+  }
+
+  .btn-ghost:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ---- proof marks ------------------------------------------------------------- */
+
+  /* Citation markers on resume bullets: superscript, coloured by verdict. */
+  .cite {
+    font-family: var(--font-sans);
+    font-size: 0.68em;
+    font-weight: 600;
+    vertical-align: super;
+    line-height: 0;
+    color: var(--accent);
+    padding: 0 0.15em;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .cite[data-verdict="partially_supported"] {
+    color: var(--warn);
+  }
+
+  .cite:hover,
+  .cite[aria-expanded="true"] {
+    background: var(--accent-soft);
+  }
+
+  /* Job-description highlighter. */
+  mark.hl {
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+    cursor: pointer;
+  }
+
+  mark.hl[data-label="matched"] {
+    background: var(--hl-ok);
+  }
+
+  mark.hl[data-label="partial"] {
+    background: var(--hl-warn);
+  }
+
+  mark.hl[data-label="missing"] {
+    background: transparent;
+    text-decoration: underline wavy var(--danger);
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
+
+  .struck {
+    text-decoration: line-through;
+    text-decoration-color: var(--danger);
+    text-decoration-thickness: 1.5px;
+    color: var(--muted);
+  }
 }
-.btn:disabled {
-  opacity: 0.5;
-}
-.btn-ghost {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 0.4rem 0.8rem;
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

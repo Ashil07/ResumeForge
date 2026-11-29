@@ -68,7 +68,7 @@ export function VersionPanel({ applicationId, refreshKey }: { applicationId: str
   return (
     <section className="card space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="font-medium">Saved versions</h2>
+        <h2 className="h-section">Saved versions</h2>
         <select
           className="input ml-auto w-auto text-sm"
           value={current?.id ?? ""}
@@ -76,9 +76,9 @@ export function VersionPanel({ applicationId, refreshKey }: { applicationId: str
         >
           {versions.map((v) => (
             <option key={v.id} value={v.id}>
-              v{v.revision} · {v.origin === "user_edit" ? "your edit" : "approved"}
-              {v.exported_at ? " · exported" : ""}
-              {v.ats_total !== null ? ` · ATS ${v.ats_total}` : ""}
+              Version {v.revision}, {v.origin === "user_edit" ? "your edit" : "approved draft"}
+              {v.exported_at ? ", exported" : ""}
+              {v.ats_total !== null ? ` (ATS ${v.ats_total})` : ""}
             </option>
           ))}
         </select>
@@ -100,7 +100,7 @@ export function VersionPanel({ applicationId, refreshKey }: { applicationId: str
                 {diff.bullets.map((d) => (
                   <li key={d.bullet_id}>
                     {d.before && <s className="text-[var(--muted)]">{d.before}</s>}
-                    {d.before && d.after && " → "}
+                    {d.before && d.after && <span className="text-[var(--faint)]"> became </span>}
                     {d.after && <span>{d.after}</span>}
                   </li>
                 ))}
@@ -111,7 +111,7 @@ export function VersionPanel({ applicationId, refreshKey }: { applicationId: str
           <div className="space-y-3 border-t border-[var(--line)] pt-3">
             {current.draft.sections.map((s) => (
               <div key={s.name}>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">{s.name}</h3>
+                <h3 className="serif text-[15px] font-semibold">{s.name}</h3>
                 {s.entries.map((e) => (
                   <div key={e.item_id} className="mt-1">
                     <p className="text-sm font-medium">{e.title}</p>
@@ -159,7 +159,7 @@ export function VersionPanel({ applicationId, refreshKey }: { applicationId: str
             )}
             {parse?.score !== null && parse?.score !== undefined && (
               <span className="text-sm text-[var(--muted)]">
-                Parseability {Math.round(parse.score * 100)}% · ATS {current.ats?.total}
+                Parseability {Math.round(parse.score * 100)}%, ATS estimate {current.ats?.total}
               </span>
             )}
           </div>

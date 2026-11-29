@@ -7,7 +7,7 @@ import type { CareerProfile, DraftItem, ProfileDraft } from "@/lib/types";
 import { SECTIONS } from "@/lib/types";
 
 /**
- * Upload a resume → review the parsed draft → confirm.
+ * Upload a resume, review the parsed draft, then confirm.
  * Nothing is saved until the user confirms (docs/components/resume-parser.md).
  */
 export function ImportPanel({ onImported }: { onImported: (p: CareerProfile) => void }) {
@@ -65,7 +65,7 @@ export function ImportPanel({ onImported }: { onImported: (p: CareerProfile) => 
   if (!draft) {
     return (
       <div className="card">
-        <h2 className="font-medium">Import an existing resume</h2>
+        <h2 className="h-section">Import an existing resume</h2>
         <p className="mt-1 text-sm text-[var(--muted)]">
           PDF or DOCX, up to 5 MB. You&apos;ll review everything before it&apos;s saved.
         </p>
@@ -86,7 +86,7 @@ export function ImportPanel({ onImported }: { onImported: (p: CareerProfile) => 
   return (
     <div className="card space-y-4">
       <div>
-        <h2 className="font-medium">Review your imported profile</h2>
+        <h2 className="h-section">Review your imported profile</h2>
         <p className="text-sm text-[var(--muted)]">
           Fix anything the parser got wrong and remove what you don&apos;t want. Only confirmed
           items become evidence.
@@ -99,7 +99,7 @@ export function ImportPanel({ onImported }: { onImported: (p: CareerProfile) => 
       ))}
       <p className="text-sm">
         <span className="text-[var(--muted)]">Detected: </span>
-        {[draft.personal.name, draft.personal.email, draft.personal.phone].filter(Boolean).join(" · ") ||
+        {[draft.personal.name, draft.personal.email, draft.personal.phone].filter(Boolean).join(", ") ||
           "no contact details"}
       </p>
 
