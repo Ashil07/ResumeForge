@@ -148,6 +148,8 @@ export interface Application extends ApplicationSummary {
   jd_text: string;
   notes: string | null;
   analysis: AnalysisReport | null;
+  /** Character spans of each requirement in jd_text, for the highlighter. */
+  jd_mentions: { start: number; end: number; requirement_id: string }[];
 }
 
 // --- Generation runs (backend/app/models/{runs,resume}.py) ---
