@@ -39,6 +39,8 @@ def route_after_scoring(state: TailoringState) -> str:
         return "human_review"
     if state.get("writer_method") != "llm":
         return "human_review"  # extractive output can't be improved by another round
+    if state.get("writer_stalled"):
+        return "human_review"  # the AI couldn't revise (rate limit, outage): don't retry blindly
     if ValidationReport.model_validate(state["validation"]).unsupported:
         return "resume_writer"  # truth problems are always fixed first
     if ATSReport.model_validate(state["ats"]).total < state.get(

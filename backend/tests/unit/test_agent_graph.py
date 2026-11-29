@@ -338,3 +338,69 @@ def test_psycopg_url_translates_driver_and_ssl():
     assert psycopg_url("postgresql+asyncpg://u:p@localhost:5433/db") == (
         "postgresql://u:p@localhost:5433/db"
     )
+
+
+async def test_failed_revision_keeps_previous_ai_draft():
+    from app.agents.nodes.writer import resume_writer
+
+    previous = {
+        "summary": None,
+        "skills": [],
+        "sections": [
+            {
+                "name": "Projects",
+                "entries": [
+                    {
+                        "item_id": "proj_sb",
+                        "title": "Study Buddy",
+                        "bullets": [
+                            {
+                                "id": "proj_sb#0",
+                                "text": "AI-written line",
+                                "evidence_ids": ["proj_sb.b1"],
+                                "origin": "ai",
+                            }
+                        ],
+                    }
+                ],
+            }
+        ],
+    }
+
+    class Failing:
+        def with_structured_output(self, _):
+            return self
+
+        async def ainvoke(self, _):
+            raise RuntimeError("429 rate limited")
+
+    import app.agents.nodes.writer as writer_mod
+
+    original = writer_mod.get_llm
+    writer_mod.get_llm = lambda task: Failing()
+    try:
+        state = {
+            "profile": PROFILE,
+            "plan": {"sections": [], "skill_ids": []},
+            "requirements": [],
+            "evidence": {},
+            "jd": {"analysis": {"title": "x"}, "requirements": [], "method": "llm"},
+            "round": 1,
+            "writer_method": "llm",
+            "draft": previous,
+        }
+        out = await resume_writer(state)
+        assert out == {"round": 2, "writer_stalled": True}  # draft untouched
+
+        # After "request changes" (round reset to 0) a failure falls back to extractive.
+        out = await resume_writer({**state, "round": 0})
+        assert out["writer_method"] == "extractive" and out["writer_stalled"] is False
+    finally:
+        writer_mod.get_llm = original
+
+
+def test_route_stops_revising_when_writer_stalled():
+    assert (
+        route_after_scoring(_route_state(writer_stalled=True, ats={"total": 10, "checks": []}))
+        == "human_review"
+    )

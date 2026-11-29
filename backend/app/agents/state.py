@@ -31,6 +31,7 @@ class TailoringState(TypedDict, total=False):
     plan: dict[str, Any]  # ResumePlan
     draft: dict[str, Any]  # ResumeDraft
     writer_method: str  # "llm" | "extractive"
+    writer_stalled: bool  # a revision round failed; the previous AI draft was kept
     critique: dict[str, Any]  # Critique
     validation: dict[str, Any]  # ValidationReport
     ats: dict[str, Any]  # ATSReport

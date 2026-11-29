@@ -254,6 +254,18 @@ async def resume_writer(state: TailoringState) -> TailoringState:
             )
             method = "llm"
         except Exception as exc:
+            # A failed *revision* (e.g. a rate limit on round 2) keeps the AI draft from the
+            # previous round of this plan instead of regressing to plain extractive bullets.
+            # The fact validator already checked that draft, and review strips anything
+            # unsupported. After the user asks for changes, round resets to 0 and the plan
+            # may differ, so the old draft no longer fits: fall back to extractive then.
+            if (
+                state.get("round", 0) > 0
+                and state.get("writer_method") == "llm"
+                and state.get("draft")
+            ):
+                log_failure(log, "LLM writer revision (keeping the previous AI draft)", exc)
+                return {"round": state.get("round", 0) + 1, "writer_stalled": True}
             log_failure(log, "LLM writer (falling back to extractive)", exc)
     if draft is None:
         draft = write_extractive(profile, plan, reqs, evidence)
@@ -261,4 +273,5 @@ async def resume_writer(state: TailoringState) -> TailoringState:
         "draft": draft.model_dump(mode="json"),
         "writer_method": method,
         "round": state.get("round", 0) + 1,
+        "writer_stalled": False,
     }
