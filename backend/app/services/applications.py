@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.errors import NotFoundError
 from app.db.tables import ApplicationRow
 from app.jd.analyzer import analyze_jd
+from app.jd.mentions import find_mentions
 from app.models.applications import (
     Application,
     ApplicationCreate,
@@ -40,11 +41,13 @@ def _summary(row: ApplicationRow) -> ApplicationSummary:
 
 
 def _full(row: ApplicationRow) -> Application:
+    analysis = AnalysisReport.model_validate(row.analysis) if row.analysis else None
     return Application(
         **_summary(row).model_dump(),
         jd_text=row.jd_text,
         notes=row.notes,
-        analysis=AnalysisReport.model_validate(row.analysis) if row.analysis else None,
+        analysis=analysis,
+        jd_mentions=find_mentions(row.jd_text, analysis.jd.requirements) if analysis else [],
     )
 
 

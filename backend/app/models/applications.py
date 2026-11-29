@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.jd.mentions import Mention
 from app.models.gaps import AnalysisReport
 
 Status = Literal["draft", "applied", "interviewing", "offer", "rejected", "withdrawn"]
@@ -38,3 +39,5 @@ class Application(ApplicationSummary):
     jd_text: str
     notes: str | None
     analysis: AnalysisReport | None
+    # Character spans of each requirement in jd_text (for the highlighter).
+    jd_mentions: list[Mention] = []
