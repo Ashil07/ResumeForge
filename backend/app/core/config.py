@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     environment: str = "dev"
 
     database_url: str = "postgresql+asyncpg://resumeforge:resumeforge@localhost:5433/resumeforge"
+    # Connection pool. Supabase's session pooler caps clients per project, so keep it small;
+    # the LangGraph checkpointer holds one more connection of its own.
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
 
     jwt_secret: str = "change-me"
     jwt_algorithm: str = "HS256"

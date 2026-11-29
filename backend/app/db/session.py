@@ -4,7 +4,14 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.config import get_settings
 
-engine = create_async_engine(get_settings().database_url, pool_pre_ping=True)
+_s = get_settings()
+engine = create_async_engine(
+    _s.database_url,
+    pool_pre_ping=True,
+    pool_size=_s.db_pool_size,
+    max_overflow=_s.db_max_overflow,
+    pool_recycle=1800,  # poolers drop idle connections; recycle before they do
+)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 

@@ -92,6 +92,7 @@ uv run python -m app.serve --reload     # API on :8000, docs at /docs (not plain
 uv run pytest tests/unit                 # fast, no database needed
 uv run pytest                            # + integration tests (need the db; else skipped)
 uv run ruff check . && uv run ruff format .
+# deploy: see docs/DEPLOY.md (backend/Dockerfile + backend/railway.json; Vercel root = frontend)
 
 # frontend: run from frontend/
 npm install

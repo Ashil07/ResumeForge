@@ -32,6 +32,7 @@ Start with **Overview**, then **Architecture**, then dip into whatever you're bu
 | Doc | What you'll learn |
 |---|---|
 | [docs/SETUP.md](docs/SETUP.md) | **Run it locally**: Supabase, `.env`, migrations, tests, the full journey |
+| [docs/DEPLOY.md](docs/DEPLOY.md) | **Put it online**: Railway (backend), Vercel (frontend), Supabase |
 | [docs/01-overview.md](docs/01-overview.md) | The problem, the goals, the user journey, the core principle |
 | [docs/02-architecture.md](docs/02-architecture.md) | System diagram, layers, request lifecycle |
 | [docs/03-agent-workflow.md](docs/03-agent-workflow.md) | The LangGraph state machine, node by node |
