@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Schibsted_Grotesk } from "next/font/google";
 
+import { ButtonFx } from "@/components/ButtonFx";
 import { themeScript } from "@/components/ThemeToggle";
 
 import "./globals.css";
@@ -40,7 +41,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <ButtonFx />
+        {children}
+      </body>
     </html>
   );
 }

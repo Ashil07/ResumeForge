@@ -16,6 +16,8 @@
   --accent-hover: #2233a3;
   --accent-fg: #ffffff;
   --accent-soft: #e9ecfb;
+  --fill-primary: #17237f;
+  --fill-ghost: #e2e7fb;
   --ok: #1f7a55;
   --warn: #9a6400;
   --danger: #b4233a;
@@ -25,6 +27,9 @@
   --hl-miss: #f7dde1;
   --focus: #2b3fbf;
   --radius: 8px;
+  /* motion (emil-design-eng tables) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
   --font-sans: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
   color-scheme: light;
@@ -43,6 +48,8 @@
     --accent-hover: #b4c0ff;
     --accent-fg: #11141b;
     --accent-soft: #1f2540;
+    --fill-primary: #d3daff;
+    --fill-ghost: #242c4d;
     --ok: #5fc398;
     --warn: #e2b357;
     --danger: #f08a98;
@@ -66,6 +73,8 @@
   --accent-hover: #b4c0ff;
   --accent-fg: #11141b;
   --accent-soft: #1f2540;
+  --fill-primary: #d3daff;
+  --fill-ghost: #242c4d;
   --ok: #5fc398;
   --warn: #e2b357;
   --danger: #f08a98;
@@ -223,10 +232,14 @@ body {
     padding: 0.5rem 1rem;
     font-weight: 550;
     font-size: 15px;
+    position: relative;
+    isolation: isolate; /* the fill disc (z-index: -1) paints above the background, below the text */
+    --fill: var(--fill-primary);
     transition: background-color 120ms ease;
   }
 
-  .btn:hover {
+  /* Plain hover when the directional fill isn't running (no JS, reduced motion, touch). */
+  html:not([data-btn-fx]) .btn:hover {
     background: var(--accent-hover);
   }
 
@@ -247,12 +260,53 @@ body {
     border-radius: 6px;
     padding: 0.45rem 0.9rem;
     font-weight: 500;
-    transition: border-color 120ms ease, background-color 120ms ease;
+    position: relative;
+    isolation: isolate;
+    --fill: var(--fill-ghost);
+    transition: border-color 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 120ms ease;
   }
 
   .btn-ghost:hover {
     border-color: var(--faint);
+  }
+
+  html:not([data-btn-fx]) .btn-ghost:hover {
     background: var(--accent-soft);
+  }
+
+  /* Directional fill (components/ButtonFx.tsx): a disc that grows from where the
+     pointer entered and retreats to where it left. */
+  .btn-fill {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .btn-fill-disc {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: var(--fill);
+    transform: scale(0);
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+    .btn-ghost:hover {
+      background: var(--accent-soft);
+    }
+    .btn-fill {
+      display: none;
+    }
   }
 
   .btn-ghost:disabled {
@@ -299,12 +353,23 @@ body {
     cursor: pointer;
   }
 
+  /* Drawn as a gradient so the landing page can sweep them in like a highlighter pen. */
+  mark.hl[data-label="matched"],
+  mark.hl[data-label="partial"] {
+    background-color: transparent;
+    background-image: linear-gradient(var(--hl), var(--hl));
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
   mark.hl[data-label="matched"] {
-    background: var(--hl-ok);
+    --hl: var(--hl-ok);
   }
 
   mark.hl[data-label="partial"] {
-    background: var(--hl-warn);
+    --hl: var(--hl-warn);
   }
 
   mark.hl[data-label="missing"] {
@@ -322,6 +387,108 @@ body {
   }
 }
 
+
+/* ---- landing motion ----------------------------------------------------------
+   One orchestrated load sequence in the hero, plus reveal-on-scroll. Hidden start
+   states only apply when JS runs (html.js), so without JS everything is visible.
+   prefers-reduced-motion (rule below) collapses all of it to the end state. */
+
+@keyframes rf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes rf-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes rf-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rf-strike {
+  from {
+    background-size: 0% 1.5px;
+  }
+}
+
+.js .enter {
+  animation: rf-rise 700ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.js .enter-pop {
+  display: inline-block;
+  animation: rf-pop 420ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+.js .enter-fade {
+  animation: rf-fade 600ms var(--ease-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* A strike-through drawn left to right, across wrapped lines. */
+.strike-draw {
+  color: var(--muted);
+  background-image: linear-gradient(var(--danger), var(--danger));
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 100% 1.5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.js .strike-draw {
+  animation: rf-strike 650ms var(--ease-in-out) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Reveal on scroll (components/landing/Reveal.tsx sets data-shown). */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+.js .reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+/* Highlighter sweep for the landing JD demo. */
+.js .hl-sweep mark.hl[data-label="matched"],
+.js .hl-sweep mark.hl[data-label="partial"] {
+  background-size: 0% 100%;
+  transition: background-size 550ms var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+
+.js .hl-sweep mark.hl[data-label="missing"] {
+  text-decoration-color: transparent;
+  transition: text-decoration-color 400ms ease;
+  transition-delay: var(--d, 0ms);
+}
+
+.js .hl-sweep[data-shown] mark.hl[data-label="matched"],
+.js .hl-sweep[data-shown] mark.hl[data-label="partial"] {
+  background-size: 100% 100%;
+}
+
+.js .hl-sweep[data-shown] mark.hl[data-label="missing"] {
+  text-decoration-color: var(--danger);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -329,5 +496,11 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    animation-delay: 0ms !important;
+  }
+
+  .js .reveal {
+    transform: none;
   }
 }
