@@ -86,3 +86,38 @@ async def test_analyze_jd_without_llm_uses_rules():
     assert result.method == "rules"
     names = {r.name for r in result.requirements}
     assert {"python", "rag", "docker"} <= names
+
+
+def test_merge_rule_skills_adds_only_what_the_llm_missed():
+    from app.jd.analyzer import merge_rule_skills
+
+    llm = JDAnalysis(
+        title="x", required_skills=["Python", "LangChain or LangGraph"], preferred_skills=["Docker"]
+    )
+    found = JDAnalysis(
+        title="x",
+        required_skills=["python", "rag", "fastapi", "langgraph"],
+        preferred_skills=["docker", "aws"],
+    )
+    merged = merge_rule_skills(llm, found)
+    assert merged.required_skills == ["Python", "LangChain or LangGraph", "rag", "fastapi"]
+    assert merged.preferred_skills == ["Docker", "aws"]
+    assert merge_rule_skills(merged, found) == merged  # idempotent
+
+
+async def test_analyze_jd_with_llm_merges_rule_skills(monkeypatch):
+    from app.jd import analyzer
+
+    class FakeStructured:
+        async def ainvoke(self, _):
+            return JDAnalysis(title="AI Engineer Intern", required_skills=["Python"])
+
+    class FakeLLM:
+        def with_structured_output(self, _):
+            return FakeStructured()
+
+    monkeypatch.setattr(analyzer, "get_llm", lambda task: FakeLLM())
+    result = await analyzer.analyze_jd(JD)
+    names = {r.name for r in result.requirements}
+    assert result.method == "llm"
+    assert {"python", "rag", "fastapi", "docker"} <= names

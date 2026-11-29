@@ -33,7 +33,7 @@ def _strip_boilerplate(text: str) -> str:
 
 async def analyze_jd(jd_text: str) -> JDResult:
     text = jd_text.strip()[:MAX_JD_CHARS]
-    _, counts = rules.analyze(text)  # mention counts feed weighting either way
+    rule_analysis, counts = rules.analyze(text)  # also feeds weighting and the LLM merge
     warnings: list[str] = []
 
     llm = get_llm("extract")
@@ -42,6 +42,7 @@ async def analyze_jd(jd_text: str) -> JDResult:
             structured = llm.with_structured_output(JDAnalysis)
             analysis = await structured.ainvoke(PROMPT.format(jd_text=_strip_boilerplate(text)))
             assert isinstance(analysis, JDAnalysis)
+            analysis = merge_rule_skills(analysis, rule_analysis)
             counts = {**counts, **_count_all(text, analysis)}
             return JDResult(
                 analysis=analysis,
@@ -65,6 +66,32 @@ async def analyze_jd(jd_text: str) -> JDResult:
         requirements=extract_requirements(analysis, counts),
         method="rules",
         warnings=warnings,
+    )
+
+
+def merge_rule_skills(llm: JDAnalysis, rules_found: JDAnalysis) -> JDAnalysis:
+    """Add known skills the keyword rules found but the LLM left out.
+
+    LLMs often file skills mentioned under "What you'll do" as responsibilities
+    rather than requirements (in testing, Gemini dropped RAG and FastAPI this way).
+    The rules are high-precision for skills in the taxonomy, so their finds are safe
+    to add. The LLM still decides everything the taxonomy doesn't know.
+    """
+    have = {
+        taxonomy.canonical(p)
+        for raw in llm.required_skills + llm.preferred_skills
+        for p in raw.split(" or ")
+    }
+    extra_req = [s for s in rules_found.required_skills if s not in have]
+    have |= set(extra_req)
+    extra_pref = [s for s in rules_found.preferred_skills if s not in have]
+    if not extra_req and not extra_pref:
+        return llm
+    return llm.model_copy(
+        update={
+            "required_skills": [*llm.required_skills, *extra_req],
+            "preferred_skills": [*llm.preferred_skills, *extra_pref],
+        }
     )
 
 

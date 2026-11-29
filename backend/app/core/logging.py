@@ -116,7 +116,7 @@ def configure_logging() -> None:
     access.handlers = []
     access.propagate = False
     # Third-party HTTP clients can log full URLs/headers at DEBUG.
-    for noisy in ("httpx", "httpcore", "openai", "urllib3"):
+    for noisy in ("httpx", "httpx2", "httpcore", "openai", "urllib3", "google_genai"):
         logging.getLogger(noisy).setLevel(max(logging.WARNING, root.level))
 
 

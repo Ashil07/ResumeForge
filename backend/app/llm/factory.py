@@ -41,13 +41,21 @@ def get_llm(task: Task = "extract") -> BaseChatModel | None:
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         return ChatGoogleGenerativeAI(
-            model=s.gemini_model, google_api_key=s.gemini_api_key, temperature=temperature
+            model=s.gemini_model,
+            google_api_key=s.gemini_api_key,
+            temperature=temperature,
+            timeout=s.llm_timeout_s,
+            max_retries=1,
         )
     if provider == "mistral":
         from langchain_mistralai import ChatMistralAI
 
         return ChatMistralAI(
-            model=s.mistral_model, api_key=s.mistral_api_key, temperature=temperature
+            model=s.mistral_model,
+            api_key=s.mistral_api_key,
+            temperature=temperature,
+            timeout=int(s.llm_timeout_s),
+            max_retries=1,
         )
     if provider == "openrouter":
         from langchain_openai import ChatOpenAI
@@ -57,5 +65,7 @@ def get_llm(task: Task = "extract") -> BaseChatModel | None:
             api_key=s.openrouter_api_key,
             base_url="https://openrouter.ai/api/v1",
             temperature=temperature,
+            timeout=s.llm_timeout_s,
+            max_retries=1,
         )
     return None

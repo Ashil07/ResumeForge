@@ -40,11 +40,14 @@ class Settings(BaseSettings):
     # --- LLMs (optional). With no key, JD analysis uses the rule-based extractor. ---
     llm_provider: str = "auto"  # auto | gemini | mistral | openrouter | none
     gemini_api_key: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    # 2.5-flash is closed to new keys (404); 3.5-flash tested at ~5 s with structured output.
+    gemini_model: str = "gemini-3.5-flash"
     mistral_api_key: str | None = None
     mistral_model: str = "mistral-small-latest"
     openrouter_api_key: str | None = None
     openrouter_model: str = "mistralai/mistral-small-3.2-24b-instruct"
+    # Per-request LLM timeout: past this, nodes fall back to their rule-based path.
+    llm_timeout_s: float = 45.0
 
     @property
     def is_production(self) -> bool:
