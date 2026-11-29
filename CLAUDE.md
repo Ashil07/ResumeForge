@@ -88,7 +88,7 @@ uv sync
 cp .env.example .env                     # then set JWT_SECRET
 uv run alembic upgrade head              # create/upgrade the schema
 uv run python -m app.rag.backfill        # embed any items saved while embeddings were down
-uv run uvicorn app.main:app --reload     # API on :8000, docs at /docs
+uv run python -m app.serve --reload     # API on :8000, docs at /docs (not plain uvicorn: see app/serve.py)
 uv run pytest tests/unit                 # fast, no database needed
 uv run pytest                            # + integration tests (need the db; else skipped)
 uv run ruff check . && uv run ruff format .

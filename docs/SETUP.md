@@ -145,7 +145,7 @@ Two terminals.
 
 **Terminal 1, backend** (in `backend/`):
 ```bash
-uv run uvicorn app.main:app --reload
+uv run python -m app.serve --reload
 ```
 You should see `Application startup complete`. Open <http://localhost:8000/docs>
 for the interactive API docs. The first job analysis downloads a ~90 MB
@@ -206,6 +206,7 @@ Then open a Pull Request on GitHub. Don't push straight to `main`.
 | `connection refused` / timeout | Using the Direct connection or port 6543: switch to the Session pooler, port 5432 |
 | `SSL` errors | `?ssl=require` missing from the URL |
 | Backend won't start: checkpointer error | Same URL problems: the LangGraph checkpointer connects at startup |
+| `Psycopg cannot use the 'ProactorEventLoop'` (Windows) | You started plain `uvicorn`. Use `uv run python -m app.serve` instead |
 | Frontend shows "Failed to fetch" | Backend not running on port 8000, or a `CORS_ORIGINS` mismatch |
 | `429 Too many requests` | Rate limits (see `docs/02-architecture.md`). Wait for `Retry-After`, or set `RATE_LIMIT_ENABLED=false` in `.env` while testing |
 | Job analysis says "keyword rules (no LLM key set)" | `GEMINI_API_KEY` empty, or the backend wasn't restarted after editing `.env` |

@@ -31,7 +31,11 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\bAIza[0-9A-Za-z_-]{30,}\b"), "[API_KEY]"),
     (re.compile(r"(?i)\b(api[_-]?key|password|secret|token)(\s*[=:]\s*)\S+"), r"\1\2[REDACTED]"),
     (re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), "[EMAIL]"),
-    (re.compile(r"(?<![\w/-])\+?\d[\d\s().-]{8,}\d(?![\w/-])"), "[PHONE]"),
+    # Phone numbers, but not ISO dates/times such as "2026-11-29 18:19".
+    (
+        re.compile(r"(?<![\w/:-])(?!\d{4}-\d{2}-\d{2})\+?\d[\d\s().-]{8,}\d(?![\w/:-])"),
+        "[PHONE]",
+    ),
     (re.compile(r"(https?://[^\s?#]+)\?[^\s#]+"), r"\1?[QUERY]"),
 ]
 
@@ -46,16 +50,36 @@ def redact(text: str) -> str:
     return text
 
 
+def _redact_record(formatter: logging.Formatter, record: logging.LogRecord) -> None:
+    """Redact the parts that can carry user data (message, traceback, stack) in place.
+
+    Metadata (timestamp, level, logger name, request id) is left alone: running
+    redaction over it once turned "2026-11-29 18:19" into "[PHONE]:19".
+    """
+    if not getattr(record, "_redacted", False):
+        record.msg = redact(record.getMessage())
+        record.args = None
+        if record.exc_info and not record.exc_text:
+            record.exc_text = formatter.formatException(record.exc_info)
+        if record.exc_text:
+            record.exc_text = redact(record.exc_text)
+        if record.stack_info:
+            record.stack_info = redact(record.stack_info)
+        record._redacted = True
+    record.request_id = request_id_var.get() or "-"
+
+
 class RedactingFormatter(logging.Formatter):
-    """Formats normally, then redacts the whole result, traceback included."""
+    """Redacts the message and traceback, then formats normally."""
 
     def format(self, record: logging.LogRecord) -> str:
-        record.request_id = request_id_var.get() or "-"
-        return redact(super().format(record))
+        _redact_record(self, record)
+        return super().format(record)
 
 
-class JsonFormatter(RedactingFormatter):
+class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
+        _redact_record(self, record)
         payload = {
             "ts": datetime.fromtimestamp(record.created, UTC).isoformat(),
             "level": record.levelname,
@@ -66,9 +90,9 @@ class JsonFormatter(RedactingFormatter):
         for key in ("http", "user_id", "duration_ms"):
             if hasattr(record, key):
                 payload[key] = getattr(record, key)
-        if record.exc_info:
-            payload["exc"] = self.formatException(record.exc_info)
-        return redact(json.dumps(payload, default=str))
+        if record.exc_text:
+            payload["exc"] = record.exc_text
+        return json.dumps(payload, default=str)
 
 
 def configure_logging() -> None:

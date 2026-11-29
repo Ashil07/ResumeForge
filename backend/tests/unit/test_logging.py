@@ -96,3 +96,28 @@ def test_route_template_keeps_prefix_and_hides_ids():
     scope = {"route": R(), "path": "/api/v1/versions/3f2a9c1e-77aa-4b1e/files/pdf"}
     assert route_template(scope) == "/api/v1/versions/{version_id}/files/{fmt}"
     assert route_template({"path": "/nope"}) == "<unmatched>"
+
+
+def test_timestamps_and_dates_are_not_mistaken_for_phones():
+    assert redact("2026-11-29 18:19:39,980 INFO started") == "2026-11-29 18:19:39,980 INFO started"
+    assert redact("between 2025-06-01 and 2026-01-01") == "between 2025-06-01 and 2026-01-01"
+    assert redact("call +91 98765 43210") == "call [PHONE]"
+
+
+def test_text_formatter_keeps_timestamp_prefix():
+    fmt = RedactingFormatter("%(asctime)s %(levelname)s %(message)s")
+    line = fmt.format(_record("user %s", "a@b.co"))
+    assert "[PHONE]" not in line and line.endswith("WARNING user [EMAIL]")
+    assert line[:4].isdigit()  # the timestamp survived
+
+
+def test_selector_loop_factory_returns_a_selector_loop():
+    import asyncio
+
+    from app.serve import selector_loop
+
+    loop = selector_loop()
+    try:
+        assert isinstance(loop, asyncio.SelectorEventLoop)
+    finally:
+        loop.close()
