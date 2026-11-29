@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { api, download } from "@/lib/api";
+import { Spinner } from "@/components/Working";
 import type { Version, VersionSummary } from "@/lib/types";
 
 /**
@@ -90,7 +91,10 @@ export function DownloadMenu({ applicationId, refreshKey }: { applicationId: str
               disabled={!!busy}
               onClick={() => get(fmt)}
             >
-              <span className="font-medium">{busy === fmt ? "Preparing…" : label}</span>
+              <span className="flex items-center gap-2 font-medium">
+                {busy === fmt && <Spinner size={13} className="text-[var(--accent)]" />}
+                {busy === fmt ? (latest.exported_at ? "Downloading…" : "Exporting and checking…") : label}
+              </span>
               <span className="text-[12.5px] text-[var(--muted)]">{hint}</span>
             </button>
           ))}

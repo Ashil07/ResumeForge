@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { api, download, json } from "@/lib/api";
 import type { ApplicationStatus, ApplicationSummary, VersionSummary } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
+import { Loading } from "@/components/Working";
 
 const STATUSES: ApplicationStatus[] = ["draft", "applied", "interviewing", "offer", "rejected", "withdrawn"];
 
@@ -46,7 +47,7 @@ export default function HistoryPage() {
       </div>
       {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
       {!rows ? (
-        <p className="text-[var(--muted)]">Loading…</p>
+        <Loading label="Loading your applications" />
       ) : rows.length === 0 ? (
         <div className="card">
           <p>No applications yet.</p>

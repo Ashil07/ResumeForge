@@ -9,6 +9,7 @@ import { api, auth, json } from "@/lib/api";
 import type { CareerProfile, ItemType, PersonalInfo, ProfileItem } from "@/lib/types";
 import { SECTIONS } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
+import { Loading } from "@/components/Working";
 
 const PLACEHOLDER: Partial<Record<ItemType, string>> = {
   education: "B.Tech Computer Science — NMAM Institute of Technology",
@@ -53,7 +54,7 @@ export default function ProfilePage() {
 
   if (!ready) return null;
   if (error) return <p className="text-[var(--danger)]">Couldn&apos;t load your profile: {error}</p>;
-  if (!profile) return <p className="text-[var(--muted)]">Loading…</p>;
+  if (!profile) return <Loading label="Loading your profile" />;
 
   const bulletsOf = (id: string) => profile.items.filter((i) => i.parent_id === id);
 

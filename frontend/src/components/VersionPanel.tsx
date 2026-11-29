@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { api, download, json } from "@/lib/api";
+import { Spinner } from "./Working";
 import type { ClaimCheck, DraftBullet, Version, VersionDiff, VersionSummary } from "@/lib/types";
 
 /**
@@ -145,7 +146,13 @@ export function VersionPanel({ applicationId, refreshKey }: { applicationId: str
                   })
                 }
               >
-                Export PDF & DOCX
+                {busy ? (
+                  <>
+                    <Spinner size={14} /> Exporting and checking…
+                  </>
+                ) : (
+                  "Export PDF & DOCX"
+                )}
               </button>
             ) : (
               <>

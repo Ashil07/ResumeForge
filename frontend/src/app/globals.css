@@ -489,6 +489,34 @@ body {
   text-decoration-color: var(--danger);
 }
 
+
+/* Indeterminate progress bar along the top edge of a <Working> panel.
+   Constant motion, so linear easing. Hidden under reduced motion. */
+@keyframes rf-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.progress-indeterminate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 40%;
+  background: var(--accent);
+  border-radius: 2px;
+  animation: rf-progress 1.6s linear infinite;
+}
+
+/* <Working> swaps its message; the fade must run even without the landing's html.js gate. */
+[role="status"] .enter-fade {
+  animation: rf-fade 400ms var(--ease-out) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -502,5 +530,9 @@ body {
 
   .js .reveal {
     transform: none;
+  }
+
+  .progress-indeterminate {
+    display: none;
   }
 }

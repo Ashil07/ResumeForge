@@ -12,10 +12,26 @@ import { GapForm, ReviewForm } from "@/components/studio/Forms";
 import { Receipts } from "@/components/studio/Receipts";
 import { citationNumber, findBullet, ResumeSheet } from "@/components/studio/ResumeSheet";
 import { VersionPanel } from "@/components/VersionPanel";
+import { Loading, Working } from "@/components/Working";
 import { api } from "@/lib/api";
 import { postSSE } from "@/lib/sse";
 import type { Application, CareerProfile, RunSummary, RunView } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
+
+/** What the running step is doing, in plain words, for the progress panel. */
+const STEP_MESSAGE: Record<string, string> = {
+  jd_analyzer: "Reading the job description",
+  requirement_extractor: "Building the requirement checklist",
+  evidence_retriever: "Searching your profile for evidence",
+  gap_analyzer: "Comparing the requirements with your evidence",
+  ask_user_gaps: "Saving your answers",
+  resume_planner: "Planning what to include, and in what order",
+  resume_writer: "Rewriting your bullets in the job's language, each citing its source",
+  critic: "Checking verbs, numbers and length",
+  fact_validator: "Fact-checking every line against your profile",
+  ats_scorer: "Estimating ATS compatibility",
+  human_review: "Applying your review",
+};
 
 export default function StudioPage() {
   const ready = useRequireAuth();
@@ -64,7 +80,7 @@ export default function StudioPage() {
   const closeLens = useCallback(() => setSelected(null), []);
 
   if (!ready) return null;
-  if (!app) return <p className="text-[var(--muted)]">{error ?? "Loading…"}</p>;
+  if (!app) return error ? <p className="text-[var(--danger)]">{error}</p> : <Loading label="Opening the studio" />;
 
   // While streaming, the stored run state is stale: what it was waiting for is being answered.
   const pending = streaming ? null : (run?.pending ?? null);
@@ -78,6 +94,12 @@ export default function StudioPage() {
   const checks = new Map((run?.validation?.checks ?? []).map((c) => [c.bullet_id, c]));
   const blocked = streaming || run?.status === "needs_gap_answers" || run?.status === "in_review";
   const showGraph = streaming || events.length > 0 || !!run;
+  const activeStep = Object.entries(states).find(([, st]) => st === "active")?.[0];
+  const stepMessage = activeStep
+    ? activeStep === "resume_writer" && writerRounds > 0
+      ? `Revising your resume, round ${writerRounds + 1}`
+      : STEP_MESSAGE[activeStep]
+    : "Starting up";
 
   return (
     <div>
@@ -92,7 +114,7 @@ export default function StudioPage() {
         <div className="flex flex-wrap gap-2">
           <DownloadMenu applicationId={id} refreshKey={`${run?.id}:${run?.status}`} />
           <button className="btn" disabled={blocked} onClick={() => stream(`/applications/${id}/generate`, {}, true)}>
-            {run ? "New draft" : "Write tailored resume"}
+            {streaming ? "Working…" : run ? "New draft" : "Write tailored resume"}
           </button>
         </div>
       </div>
@@ -127,6 +149,13 @@ export default function StudioPage() {
 
         {/* Right: what needs you, then the document */}
         <div className="order-1 min-w-0 space-y-6 lg:order-2">
+          {streaming && (
+            <Working
+              title={run?.draft ? "Updating your resume" : "Writing your tailored resume"}
+              detail={stepMessage}
+              slowAfterS={25}
+            />
+          )}
           {pending?.type === "gap_questions" && (
             <GapForm
               questions={pending.questions}
@@ -147,7 +176,12 @@ export default function StudioPage() {
                   llmJudge={run.validation.llm_judge_used}
                 />
               )}
-              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_15.5rem]">
+              <div
+                className={`grid gap-6 transition-opacity duration-300 xl:grid-cols-[minmax(0,1fr)_15.5rem] ${
+                  streaming ? "pointer-events-none opacity-45" : ""
+                }`}
+                aria-busy={streaming}
+              >
                 <ResumeSheet
                   draft={run.draft}
                   checks={checks}
@@ -171,13 +205,12 @@ export default function StudioPage() {
               </p>
             </>
           ) : (
-            !pending && (
+            !pending &&
+            !streaming && (
               <div className="rounded-lg border border-dashed border-[var(--line-strong)] px-6 py-16 text-center">
-                <p className="serif text-[1.25rem]">{streaming ? "Writing your draft…" : "No draft yet"}</p>
+                <p className="serif text-[1.25rem]">No draft yet</p>
                 <p className="mx-auto mt-2 max-w-[42ch] text-[14px] text-[var(--muted)]">
-                  {streaming
-                    ? "Follow the steps on the left. You'll be asked about anything the profile can't answer."
-                    : "Write a tailored resume for this job. Every line will cite where it came from in your profile."}
+                  Write a tailored resume for this job. Every line will cite where it came from in your profile.
                 </p>
               </div>
             )

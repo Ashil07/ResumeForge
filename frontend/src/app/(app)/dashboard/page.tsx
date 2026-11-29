@@ -7,6 +7,7 @@ import { api } from "@/lib/api";
 import type { ApplicationSummary, CareerProfile, ProfileCompletion } from "@/lib/types";
 import { SECTIONS } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
+import { Loading } from "@/components/Working";
 
 const SECTION_LABEL: Record<string, string> = {
   personal: "name and email",
@@ -46,7 +47,7 @@ export default function Dashboard() {
 
   if (!ready) return null;
   if (error) return <p className="text-[var(--danger)]">Couldn&apos;t load your overview: {error}</p>;
-  if (!completion || !profile) return <p className="text-[var(--muted)]">Loading…</p>;
+  if (!completion || !profile) return <Loading label="Loading your overview" />;
 
   const evidence = profile.items.length;
   const first = profile.personal.name?.split(" ")[0];

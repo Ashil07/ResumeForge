@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 import { api, json } from "@/lib/api";
+import { IMPORT_PHASES } from "@/lib/phases";
+import { Working } from "./Working";
 import type { CareerProfile, DraftItem, ProfileDraft } from "@/lib/types";
 import { SECTIONS } from "@/lib/types";
 
@@ -76,7 +78,7 @@ export function ImportPanel({ onImported }: { onImported: (p: CareerProfile) => 
           className="mt-3 text-sm"
           onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
         />
-        {busy && <p className="mt-2 text-sm text-[var(--muted)]">Reading your resume…</p>}
+        {busy && <Working title="Reading your resume" phases={IMPORT_PHASES} phaseMs={2500} slowNote={null} compact className="mt-4" />}
         {error && <p className="mt-2 text-sm text-[var(--danger)]">{error}</p>}
       </div>
     );

@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import { JdHighlight, type MarkInfo } from "@/components/JdHighlight";
 import { api } from "@/lib/api";
+import { ANALYSIS_PHASES } from "@/lib/phases";
 import type { Application, GapItem, GapLabel } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
+import { Loading, Working } from "@/components/Working";
 
 const GROUPS: { label: GapLabel; title: string; color: string }[] = [
   { label: "missing", title: "Not in your profile yet", color: "var(--danger)" },
@@ -62,7 +64,7 @@ export default function JobDetailPage() {
 
   if (!ready) return null;
   if (error && !app) return <p className="text-[var(--danger)]">{error}</p>;
-  if (!app) return <p className="text-[var(--muted)]">Loading…</p>;
+  if (!app) return <Loading label="Loading this job" />;
 
   const report = app.analysis;
 
@@ -91,6 +93,13 @@ export default function JobDetailPage() {
         <p role="alert" className="mt-4 text-[14px] text-[var(--danger)]">
           {error}
         </p>
+      )}
+      {busy && (
+        <Working
+          title={report ? "Analysing this job again" : "Analysing this job"}
+          phases={ANALYSIS_PHASES}
+          className="mt-6"
+        />
       )}
 
       {!report ? (

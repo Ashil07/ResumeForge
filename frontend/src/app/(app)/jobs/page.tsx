@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { api, json } from "@/lib/api";
+import { ANALYSIS_PHASES } from "@/lib/phases";
 import type { Application, ApplicationSummary } from "@/lib/types";
 import { useRequireAuth } from "@/lib/useRequireAuth";
+import { Working } from "@/components/Working";
 
 export default function JobsPage() {
   const ready = useRequireAuth();
@@ -70,7 +72,7 @@ export default function JobsPage() {
           onChange={(e) => setCompany(e.target.value)}
         />
         <textarea
-          className="input min-h-48 font-mono text-sm"
+          className="input min-h-48 text-[15px] leading-relaxed"
           placeholder="Paste the full job description here…"
           value={jdText}
           onChange={(e) => setJdText(e.target.value)}
@@ -80,7 +82,7 @@ export default function JobsPage() {
         {error && <p className="text-sm text-[var(--danger)]">{error}</p>}
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn" disabled={!!busy || jdText.trim().length < 50}>
-            Analyse
+            {busy ? "Analysing…" : "Analyse"}
           </button>
           <label className="btn-ghost cursor-pointer text-sm">
             or upload a JD (PDF/DOCX)
@@ -92,8 +94,8 @@ export default function JobsPage() {
               onChange={(e) => e.target.files?.[0] && submitFile(e.target.files[0])}
             />
           </label>
-          {busy && <span className="text-sm text-[var(--muted)]">{busy}</span>}
         </div>
+        {busy && <Working title="Analysing this job" phases={ANALYSIS_PHASES} className="mt-2" />}
       </form>
 
       <section className="card">
