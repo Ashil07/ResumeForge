@@ -34,11 +34,14 @@ export function JdHighlight({
   spans,
   info,
   maxHeight,
+  staggerMs = 0,
 }: {
   text: string;
   spans: Span[];
   info: Record<string, MarkInfo>;
   maxHeight?: string;
+  /** Delay step between marks, for the landing page's highlighter sweep. */
+  staggerMs?: number;
 }) {
   const [selected, setSelected] = useState<{ rid: string; key: number } | null>(null);
 
@@ -85,7 +88,12 @@ export function JdHighlight({
                     setSelected({ rid: p.rid, key: p.key });
                   }
                 }}
-                style={selected?.key === p.key ? { outline: "1.5px solid var(--fg)", outlineOffset: 1 } : undefined}
+                style={
+                  {
+                    "--d": `${p.key * staggerMs}ms`,
+                    ...(selected?.key === p.key ? { outline: "1.5px solid var(--fg)", outlineOffset: 1 } : {}),
+                  } as React.CSSProperties
+                }
               >
                 {p.text}
               </mark>

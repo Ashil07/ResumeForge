@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 type Theme = "light" | "dark" | "system";
 const KEY = "rf-theme";
 
-/** Runs before paint (inlined in <head>) so there is no flash of the wrong theme. */
-export const themeScript = `(function(){try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark"){document.documentElement.dataset.theme=t}}catch(e){}})();`;
+/** Runs before paint (inlined in <head>): applies the saved theme (no flash) and marks
+ *  the page as having JS, which gates the landing page's hidden-until-revealed states. */
+export const themeScript = `(function(){var d=document.documentElement;d.classList.add("js");try{var t=localStorage.getItem("${KEY}");if(t==="light"||t==="dark"){d.dataset.theme=t}}catch(e){}})();`;
 
 function apply(theme: Theme) {
   const root = document.documentElement;

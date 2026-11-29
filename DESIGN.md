@@ -51,9 +51,21 @@ Utilities must be able to override them, so they live in a layer:
 
 ## Motion
 
-One deliberate moment: the active step in the agent graph pulses. Everything else is
-response to user action (menus, the lens opening). `prefers-reduced-motion` turns
-animation off.
+Tokens: `--ease-out: cubic-bezier(0.23, 1, 0.32, 1)` for entrances, and
+`--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)` for on-screen drawing. Only `transform`,
+`opacity` and, for the highlighter, `background-size` are animated.
+
+| Where | What | Why |
+|---|---|---|
+| Every `.btn` / `.btn-ghost` | Directional fill (`components/ButtonFx.tsx`): a disc grows from the pointer's entry point (600 ms, `cubic-bezier(0.22, 1, 0.36, 1)`) and retreats to its exit point (450 ms ease-in-out). Modelled on afterbyte-studio. Interruptible, skipped for touch | Feedback |
+| Landing hero, on load | The one orchestrated sequence: headline, text and buttons rise in (90 ms stagger); the specimen resume's lines arrive, citations pop, the Kubernetes line is struck through, then the source note appears (~2.6 s total) | Explanation |
+| Landing, on scroll | Section headings reveal once (12 px rise); the agent graph replays a run step by step; the job description's highlights sweep in like a pen | Explanation |
+| Studio | The active agent step pulses | State indication |
+
+Hidden start states apply only under `html.js` (set by the head script), so content is
+never invisible without JS. `prefers-reduced-motion` drops every animation to its end
+state and disables the button fill (plain colour hover instead). The app's working
+screens get no decorative motion: they're used many times a day.
 
 ## Signature components
 

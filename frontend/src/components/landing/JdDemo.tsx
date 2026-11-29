@@ -2,6 +2,8 @@
 
 import { JdHighlight, spansFor, type MarkInfo } from "@/components/JdHighlight";
 
+import { useInView } from "./Reveal";
+
 const JD = `AI Engineer Intern, Nimbus Labs
 
 What you'll do
@@ -65,6 +67,12 @@ const SPANS = spansFor(JD, [
   { phrase: "AWS", id: "aws" },
 ]).map((s) => (s.requirement_id === "python" ? { ...s, end: s.start + "Python".length } : s));
 
+/** The marks sweep in like a highlighter pen when the section scrolls into view. */
 export function JdDemo() {
-  return <JdHighlight text={JD} spans={SPANS} info={INFO} />;
+  const { ref, inView } = useInView<HTMLDivElement>(25);
+  return (
+    <div ref={ref} className="hl-sweep" data-shown={inView ? "" : undefined}>
+      <JdHighlight text={JD} spans={SPANS} info={INFO} staggerMs={110} />
+    </div>
+  );
 }

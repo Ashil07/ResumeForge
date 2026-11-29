@@ -54,7 +54,11 @@ export function CitationSpecimen() {
 
   return (
     <figure className="relative" aria-label="Example: a tailored resume where every line cites its source">
-      <div className="sheet shadow-[0_1px_0_var(--line),0_24px_48px_-32px_rgba(27,34,48,0.35)]">
+      {/* Load sequence: sheet, then each line, its citation, the strike, then the note. */}
+      <div
+        className="sheet enter shadow-[0_1px_0_var(--line),0_24px_48px_-32px_rgba(27,34,48,0.35)]"
+        style={{ "--d": "250ms" } as React.CSSProperties}
+      >
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <p className="text-[1.35rem] font-medium tracking-tight">Priya Sharma</p>
           <p className="font-sans text-[12.5px] text-[var(--muted)]">Tailored for AI Engineer Intern, Nimbus Labs</p>
@@ -65,9 +69,9 @@ export function CitationSpecimen() {
           <p className="text-[14px] text-[var(--muted)]">2025 – Present</p>
         </div>
         <ul className="mt-1.5 space-y-1.5">
-          {LINES.map((l) =>
+          {LINES.map((l, i) =>
             l.verdict === "removed" ? (
-              <li key={l.id} className="pl-4 -indent-4">
+              <li key={l.id} className="enter pl-4 -indent-4" style={{ "--d": `${650 + i * 160}ms` } as React.CSSProperties}>
                 <button
                   type="button"
                   className={`text-left ${active === l.id ? "rounded-sm bg-[var(--hl-miss)]" : ""}`}
@@ -75,17 +79,20 @@ export function CitationSpecimen() {
                   aria-expanded={active === l.id}
                 >
                   <span aria-hidden>• </span>
-                  <span className="struck">{l.text}</span>
+                  <span className="strike-draw" style={{ "--d": "1500ms" } as React.CSSProperties}>
+                    {l.text}
+                  </span>
                   <span className="sr-only"> (removed: see why)</span>
                 </button>
               </li>
             ) : (
-              <li key={l.id} className="pl-4 -indent-4">
+              <li key={l.id} className="enter pl-4 -indent-4" style={{ "--d": `${650 + i * 160}ms` } as React.CSSProperties}>
                 <span aria-hidden>• </span>
                 {l.text}
                 <button
                   type="button"
-                  className="cite"
+                  className="cite enter-pop"
+                  style={{ "--d": `${1150 + i * 120}ms` } as React.CSSProperties}
                   data-verdict={l.verdict}
                   aria-expanded={active === l.id}
                   aria-label={`Source ${l.cite}`}
@@ -101,8 +108,13 @@ export function CitationSpecimen() {
 
       <figcaption
         aria-live="polite"
-        className="mt-4 border-l-2 pl-4 text-[14px] sm:ml-10"
-        style={{ borderColor: line.verdict === "removed" ? "var(--danger)" : "var(--ok)" }}
+        className="enter mt-4 border-l-2 pl-4 text-[14px] sm:ml-10"
+        style={
+          {
+            borderColor: line.verdict === "removed" ? "var(--danger)" : "var(--ok)",
+            "--d": "1900ms",
+          } as React.CSSProperties
+        }
       >
         {line.source ? (
           <>
